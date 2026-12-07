@@ -561,7 +561,7 @@ function preparePetPointerDown(clientX, clientY) {
   dragMovedDistance = 0;
   dragStartX = clientX;
   dragStartY = clientY;
-  dragOriginLeftPx = (wrapRect.left + wrapRect.width / 2) - sceneRect.left;
+  dragOriginLeftPx = wrapRect.left - sceneRect.left;
   dragOriginBottomPx = sceneRect.bottom - wrapRect.bottom;
 }
 
@@ -605,10 +605,13 @@ function updatePetPointerMove(clientX, clientY) {
   if (!isDraggingPet) return;
 
   const sceneRect = scene.getBoundingClientRect();
-  const minX = 48;
-  const maxX = Math.max(minX + 10, sceneRect.width - 48);
-  const minY = 20;
-  const maxY = Math.max(minY + 10, sceneRect.height - 135);
+  const wrapWidth = wrap.offsetWidth || 146;
+  const wrapHeight = wrap.offsetHeight || 150;
+
+  const minX = 8;
+  const maxX = Math.max(minX + 10, sceneRect.width - wrapWidth - 8);
+  const minY = 12;
+  const maxY = Math.max(minY + 10, sceneRect.height - wrapHeight - 12);
 
   const nextLeftPx = Math.min(maxX, Math.max(minX, dragOriginLeftPx + dx));
   const nextBottomPx = Math.min(maxY, Math.max(minY, dragOriginBottomPx - dy));
@@ -617,9 +620,10 @@ function updatePetPointerMove(clientX, clientY) {
     petFacing = dx < 0 ? "left" : "right";
   }
 
-  petPosPercent = (nextLeftPx / sceneRect.width) * 100;
+  petPosPercent = ((nextLeftPx + wrapWidth / 2) / sceneRect.width) * 100;
   petBottomPx = nextBottomPx;
 
+  wrap.style.transform = "none";
   wrap.style.left = `${nextLeftPx.toFixed(1)}px`;
   wrap.style.bottom = `${nextBottomPx.toFixed(1)}px`;
 
@@ -879,6 +883,7 @@ function walkLoop() {
       petFacing = diff < 0 ? "left" : "right";
       applyWalkGif();
     }
+    wrap.style.transform = "none";
     wrap.style.left = `${petPosPercent.toFixed(2)}%`;
     wrap.style.bottom = `${petBottomPx}px`;
     checkDeskCollision();
@@ -1300,21 +1305,25 @@ function initPetGame() {
 
   const petWrap = $("petWrap");
   if (petWrap) {
+    petWrap.addEventListener("dragstart", e => e.preventDefault());
     petWrap.addEventListener("pointerdown", e => {
       if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      petWrap.setPointerCapture?.(e.pointerId);
       preparePetPointerDown(e.clientX, e.clientY);
     });
   }
 
   document.addEventListener("pointermove", e => {
     if (!isPointerDownOnPet) return;
+    e.preventDefault();
     updatePetPointerMove(e.clientX, e.clientY);
   });
 
   document.addEventListener("pointerup", () => {
     if (!isPointerDownOnPet) return;
     const shouldPet = finishPetPointer();
-    if (shouldPet) {
+    if (shouldPet && Date.now() >= suppressNextPetClickUntil) {
       performPetAction();
     }
   });
@@ -1420,9 +1429,3 @@ if (document.readyState === "loading") {
   initPetGame();
 }
 ```[cite: 5]
-
----
-
-### 使用提醒
-* **檔名與位置**：請將這段內容存成 `petgame.js`，放在與 `index (8).html`（或你的主頁 HTML）**同一個資料夾**中[cite: 4, 5]。
-* **若仍有區塊沒出現**：按 `F12` 看一下 **Console** 是否有紅字錯誤（例如 `404` 或 `assets/css/style.css` 找不到），把錯誤訊息貼給我，我可以再針對性調整。
