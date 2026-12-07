@@ -7,14 +7,21 @@
   <title>My Little Space — 桌寵小日常</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
     .days-pill {
       background: #edf2e9;
       border: 1px solid #d5e0cf;
       border-radius: 30px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       color: #5d7259;
       font-weight: 700;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .affinity-meter i {
       background: #e3a6b4 !important;
@@ -67,7 +74,12 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .pet-selector-card { padding: 18px 22px; }
+    .pet-selector-card {
+      padding: 18px 20px;
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
     .pet-selector-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -83,11 +95,12 @@
       background: #fffefa;
       color: #343b35;
       border-radius: 11px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       font: inherit;
       font-size: 12px;
       cursor: pointer;
       min-width: 0;
+      width: 100%;
     }
     .pet-pick-btn.active {
       background: #e9efe5;
@@ -98,6 +111,7 @@
       font-size: 10px;
       color: #71856f;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .invite-controls {
       display: flex;
@@ -106,7 +120,7 @@
       flex-wrap: wrap;
     }
     .invite-btn {
-      flex: 1 1 120px;
+      flex: 1 1 130px;
       min-width: 0;
       display: flex;
       align-items: center;
@@ -121,7 +135,6 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
     }
     .invite-btn:hover {
       background: #e9efe5;
@@ -141,9 +154,6 @@
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
-    }
-    .invite-leave-btn:hover {
-      background: #f7eae6;
     }
     .room-bg-img {
       position: absolute;
@@ -173,8 +183,6 @@
     .room-scene.custom-room .floor {
       display: none !important;
     }
-
-    /* 人物移動與貼近陰影設定 */
     .room-scene .pet-wrap {
       left: 36%;
       bottom: 36px;
@@ -238,8 +246,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    /* 受邀訪客人物樣式 */
     .room-scene .visitor-wrap {
       left: 62%;
       bottom: 42px;
@@ -315,8 +321,6 @@
       text-overflow: ellipsis;
       z-index: 6;
     }
-
-    /* 右下角桌子物件 */
     .room-desk {
       right: 22px;
       bottom: 58px;
@@ -347,8 +351,6 @@
     .room-desk.fallback .room-desk-fallback {
       display: block;
     }
-
-    /* 觸碰桌子後取代桌子的 GIF 舞台 */
     .desk-gif-stage {
       right: 22px;
       bottom: 58px;
@@ -370,7 +372,6 @@
       object-position: bottom center;
       display: block;
     }
-
     .welcome-actions {
       display: flex;
       gap: 10px;
@@ -380,21 +381,16 @@
     .game-link-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       text-decoration: none;
       background: #e9efe5;
       border: 1px solid #cbd8c5;
       color: #4f644c;
       border-radius: 30px;
-      padding: 10px 16px;
+      padding: 8px 14px;
       font-size: 12px;
       font-weight: 600;
-      transition: background 0.2s, transform 0.2s;
       white-space: nowrap;
-    }
-    .game-link-btn:hover {
-      background: #dce6d6;
-      transform: translateY(-1px);
     }
 
     /* Limu 互動小遊戲彈窗 */
@@ -452,9 +448,6 @@
       place-items: center;
       flex-shrink: 0;
     }
-    .guess-close-btn:hover {
-      background: #f1efe6;
-    }
     .guess-boxes {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -480,14 +473,6 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transition: transform 0.14s ease, background 0.14s ease;
-    }
-    .guess-box-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      background: #f2f5ef;
-    }
-    .guess-box-btn:disabled {
-      cursor: default;
     }
     .guess-box-btn img {
       width: 100%;
@@ -534,7 +519,12 @@
       }
       .topbar-right {
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
+      }
+      .side-column {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
       }
       .pet-selector-card {
         padding: 16px;
@@ -542,19 +532,39 @@
     }
 
     @media (max-width: 560px) {
+      .app-shell {
+        padding: 0 12px !important;
+      }
+      .topbar {
+        height: auto !important;
+        padding: 10px 0 !important;
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 8px !important;
+      }
       .topbar-right {
-        width: 100%;
-        justify-content: flex-start;
-        gap: 8px;
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
       }
       .days-pill,
       .coin-pill,
       .game-link-btn {
-        padding: 7px 11px;
-        font-size: 11px;
+        padding: 6px 10px !important;
+        font-size: 11px !important;
+        border-radius: 20px !important;
       }
       .welcome-actions {
         width: 100%;
+      }
+      .side-column {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
       }
       .room-scene .pet-image-wrap {
         width: 112px;
@@ -602,7 +612,8 @@
         max-width: 135px;
       }
       .pet-selector-list {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
       }
       .rename-form input {
         width: 100%;
@@ -627,7 +638,7 @@
     <div class="topbar-right">
       <span class="date-label" id="dateLabel"></span>
       <div class="days-pill">🗓️ 已陪伴 <span id="daysCount">1</span> 天</div>
-      <a class="game-link-btn" href="2048.html">🎮 玩 2048 賺金幣</a>
+      <a class="game-link-btn" href="2048.html">🎮 2048 賺金幣</a>
       <div class="coin-pill">✦ <span id="coinCount">500</span></div>
     </div>
   </header>
