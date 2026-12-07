@@ -870,12 +870,13 @@
     const msg = document.getElementById("roomMessage");
     if (!scene || !wrap) return;
 
-    let active = false;
-    let moved = false;
+    let grabbing = false;
+    let dragged = false;
     let startX = 0;
     let startY = 0;
     let originLeft = 0;
     let originTop = 0;
+    let skipNextClick = false;
 
     function getPetPrefix() {
       const src = (petImg && petImg.getAttribute("src")) || "";
@@ -883,7 +884,7 @@
       return "mumu";
     }
 
-    function applyMoveSprite(dx) {
+    function setMoveSprite(dx) {
       if (!petImg) return;
       const prefix = getPetPrefix();
       const dir = dx < 0 ? "left" : "right";
@@ -896,31 +897,41 @@
       petImg.src = moveSrc;
     }
 
-    function startDrag(clientX, clientY) {
+    function resetWalkSprite(dx) {
+      if (!petImg) return;
+      const prefix = getPetPrefix();
+      const dir = dx < 0 ? "left" : "right";
+      petImg.onerror = null;
+      petImg.src = `images/pet/${prefix}${dir}.gif`;
+    }
+
+    function beginGrab(clientX, clientY) {
       const sRect = scene.getBoundingClientRect();
       const wRect = wrap.getBoundingClientRect();
-      active = true;
-      moved = false;
+      grabbing = true;
+      dragged = false;
       startX = clientX;
       startY = clientY;
       originLeft = wRect.left - sRect.left;
       originTop = wRect.top - sRect.top;
     }
 
-    function moveDrag(clientX, clientY) {
-      if (!active) return;
+    function moveGrab(clientX, clientY) {
+      if (!grabbing) return;
       const dx = clientX - startX;
       const dy = clientY - startY;
-      if (!moved && Math.hypot(dx, dy) >= 6) {
-        moved = true;
+
+      if (!dragged && Math.hypot(dx, dy) >= 6) {
+        dragged = true;
         wrap.classList.add("dragging");
         wrap.style.bottom = "auto";
         wrap.style.transform = "none";
         if (bubble) bubble.textContent = "移動中";
-        if (msg) msg.textContent = "移動角色中";
-        applyMoveSprite(dx);
+        if (msg) msg.textContent = "移動角色中（放開即可放下）";
+        setMoveSprite(dx);
       }
-      if (!moved) return;
+
+      if (!dragged) return;
 
       const sRect = scene.getBoundingClientRect();
       const w = wrap.offsetWidth || 146;
@@ -931,75 +942,89 @@
       const nextLeft = Math.min(maxLeft, Math.max(4, originLeft + dx));
       const nextTop = Math.min(maxTop, Math.max(4, originTop + dy));
 
-      wrap.style.left = nextLeft + "px";
-      wrap.style.top = nextTop + "px";
+      wrap.style.left = `${nextLeft.toFixed(1)}px`;
+      wrap.style.top = `${nextTop.toFixed(1)}px`;
     }
 
-    function endDrag(e) {
-      if (!active) return;
-      const wasMoved = moved;
-      active = false;
-      moved = false;
+    function releaseGrab(clientX) {
+      if (!grabbing) return;
+      const wasDragged = dragged;
+      const dx = typeof clientX === "number" ? clientX - startX : 0;
+
+      grabbing = false;
+      dragged = false;
       wrap.classList.remove("dragging");
 
-      if (wasMoved) {
-        if (e) {
-          e.stopPropagation();
-          e.preventDefault();
-        }
-        if (petImg) {
-          const prefix = getPetPrefix();
-          petImg.src = `images/pet/${prefix}right.gif`;
-        }
+      if (wasDragged) {
+        skipNextClick = true;
+        setTimeout(() => {
+          skipNextClick = false;
+        }, 120);
+        resetWalkSprite(dx);
         if (bubble) bubble.textContent = "散步中";
-        if (msg) msg.textContent = "已移動到新位置";
+        if (msg) msg.textContent = "已放下到新位置";
       }
     }
 
     wrap.addEventListener("mousedown", function (e) {
       if (e.button !== 0) return;
       e.preventDefault();
-      startDrag(e.clientX, e.clientY);
-    }, true);
+      beginGrab(e.clientX, e.clientY);
+    });
 
-    window.addEventListener("mousemove", function (e) {
-      if (!active) return;
+    document.addEventListener("mousemove", function (e) {
+      if (!grabbing) return;
+      if ((e.buttons & 1) === 0) {
+        releaseGrab(e.clientX);
+        return;
+      }
       e.preventDefault();
-      moveDrag(e.clientX, e.clientY);
-    }, true);
+      moveGrab(e.clientX, e.clientY);
+    });
 
-    window.addEventListener("mouseup", function (e) {
-      if (!active) return;
-      endDrag(e);
-    }, true);
+    document.addEventListener("mouseup", function (e) {
+      if (!grabbing) return;
+      releaseGrab(e.clientX);
+    });
 
     wrap.addEventListener("touchstart", function (e) {
       if (!e.touches || !e.touches.length) return;
       e.preventDefault();
       const t = e.touches[0];
-      startDrag(t.clientX, t.clientY);
-    }, { passive: false, capture: true });
+      beginGrab(t.clientX, t.clientY);
+    }, { passive: false });
 
-    window.addEventListener("touchmove", function (e) {
-      if (!active || !e.touches || !e.touches.length) return;
+    document.addEventListener("touchmove", function (e) {
+      if (!grabbing || !e.touches || !e.touches.length) return;
       e.preventDefault();
       const t = e.touches[0];
-      moveDrag(t.clientX, t.clientY);
-    }, { passive: false, capture: true });
+      moveGrab(t.clientX, t.clientY);
+    }, { passive: false });
 
-    window.addEventListener("touchend", function (e) {
-      if (!active) return;
-      endDrag(e);
-    }, { capture: true });
+    document.addEventListener("touchend", function (e) {
+      if (!grabbing) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      releaseGrab(t ? t.clientX : undefined);
+    });
+
+    document.addEventListener("touchcancel", function () {
+      if (!grabbing) return;
+      releaseGrab();
+    });
+
+    window.addEventListener("blur", function () {
+      if (!grabbing) return;
+      releaseGrab();
+    });
 
     wrap.addEventListener("click", function (e) {
-      if (wrap.dataset.justDragged === "1") {
-        wrap.dataset.justDragged = "0";
-        e.stopImmediatePropagation();
-        e.preventDefault();
-      }
+      if (!skipNextClick) return;
+      skipNextClick = false;
+      e.stopImmediatePropagation();
+      e.preventDefault();
     }, true);
   })();
 </script>
 </body>
 </html>
+```[cite: 6, 7]
