@@ -220,15 +220,14 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      z-index: 5;
+      z-index: 20;
       cursor: grab;
       touch-action: none;
       pointer-events: auto !important;
-      will-change: left, bottom;
     }
     .room-scene .pet-wrap.dragging {
       cursor: grabbing;
-      z-index: 9;
+      z-index: 30;
     }
     .room-scene .pet-wrap.hidden-for-desk {
       opacity: 0;
@@ -296,9 +295,8 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      z-index: 4;
+      z-index: 10;
       cursor: pointer;
-      will-change: left;
     }
     .room-scene .visitor-wrap.active {
       display: flex;
@@ -362,7 +360,7 @@
       max-width: 170px;
       overflow: hidden;
       text-overflow: ellipsis;
-      z-index: 6;
+      z-index: 12;
       pointer-events: none;
     }
     .room-desk {
@@ -370,7 +368,7 @@
       bottom: 58px;
       width: 146px;
       height: 128px;
-      z-index: 3;
+      z-index: 8;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -400,7 +398,7 @@
       bottom: 58px;
       width: 146px;
       height: 128px;
-      z-index: 6;
+      z-index: 15;
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -863,5 +861,145 @@
   })();
 </script>
 <script src="petgame.js"></script>
+<script>
+  (function () {
+    const scene = document.getElementById("roomScene");
+    const wrap = document.getElementById("petWrap");
+    const petImg = document.getElementById("petImage");
+    const bubble = document.getElementById("speechBubble");
+    const msg = document.getElementById("roomMessage");
+    if (!scene || !wrap) return;
+
+    let active = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let originLeft = 0;
+    let originTop = 0;
+
+    function getPetPrefix() {
+      const src = (petImg && petImg.getAttribute("src")) || "";
+      if (src.includes("limu")) return "limu";
+      return "mumu";
+    }
+
+    function applyMoveSprite(dx) {
+      if (!petImg) return;
+      const prefix = getPetPrefix();
+      const dir = dx < 0 ? "left" : "right";
+      const moveSrc = `images/pet/${prefix}move.png`;
+      const fallbackSrc = `images/pet/${prefix}${dir}.gif`;
+      petImg.onerror = function () {
+        petImg.onerror = null;
+        petImg.src = fallbackSrc;
+      };
+      petImg.src = moveSrc;
+    }
+
+    function startDrag(clientX, clientY) {
+      const sRect = scene.getBoundingClientRect();
+      const wRect = wrap.getBoundingClientRect();
+      active = true;
+      moved = false;
+      startX = clientX;
+      startY = clientY;
+      originLeft = wRect.left - sRect.left;
+      originTop = wRect.top - sRect.top;
+    }
+
+    function moveDrag(clientX, clientY) {
+      if (!active) return;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      if (!moved && Math.hypot(dx, dy) >= 6) {
+        moved = true;
+        wrap.classList.add("dragging");
+        wrap.style.bottom = "auto";
+        wrap.style.transform = "none";
+        if (bubble) bubble.textContent = "移動中";
+        if (msg) msg.textContent = "移動角色中";
+        applyMoveSprite(dx);
+      }
+      if (!moved) return;
+
+      const sRect = scene.getBoundingClientRect();
+      const w = wrap.offsetWidth || 146;
+      const h = wrap.offsetHeight || 150;
+      const maxLeft = Math.max(4, sRect.width - w - 4);
+      const maxTop = Math.max(4, sRect.height - h - 4);
+
+      const nextLeft = Math.min(maxLeft, Math.max(4, originLeft + dx));
+      const nextTop = Math.min(maxTop, Math.max(4, originTop + dy));
+
+      wrap.style.left = nextLeft + "px";
+      wrap.style.top = nextTop + "px";
+    }
+
+    function endDrag(e) {
+      if (!active) return;
+      const wasMoved = moved;
+      active = false;
+      moved = false;
+      wrap.classList.remove("dragging");
+
+      if (wasMoved) {
+        if (e) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+        if (petImg) {
+          const prefix = getPetPrefix();
+          petImg.src = `images/pet/${prefix}right.gif`;
+        }
+        if (bubble) bubble.textContent = "散步中";
+        if (msg) msg.textContent = "已移動到新位置";
+      }
+    }
+
+    wrap.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      startDrag(e.clientX, e.clientY);
+    }, true);
+
+    window.addEventListener("mousemove", function (e) {
+      if (!active) return;
+      e.preventDefault();
+      moveDrag(e.clientX, e.clientY);
+    }, true);
+
+    window.addEventListener("mouseup", function (e) {
+      if (!active) return;
+      endDrag(e);
+    }, true);
+
+    wrap.addEventListener("touchstart", function (e) {
+      if (!e.touches || !e.touches.length) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      startDrag(t.clientX, t.clientY);
+    }, { passive: false, capture: true });
+
+    window.addEventListener("touchmove", function (e) {
+      if (!active || !e.touches || !e.touches.length) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      moveDrag(t.clientX, t.clientY);
+    }, { passive: false, capture: true });
+
+    window.addEventListener("touchend", function (e) {
+      if (!active) return;
+      endDrag(e);
+    }, { capture: true });
+
+    wrap.addEventListener("click", function (e) {
+      if (wrap.dataset.justDragged === "1") {
+        wrap.dataset.justDragged = "0";
+        e.stopImmediatePropagation();
+        e.preventDefault();
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>
