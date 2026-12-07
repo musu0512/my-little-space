@@ -208,21 +208,20 @@ body {
 .pet-wrap {
   position: absolute;
   bottom: 60px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 160px;
-  height: 190px;
+  left: 36%;
+  width: 146px;
+  height: auto;
   display: flex;
   align-items: center;
   flex-direction: column;
-  z-index: 4;
+  z-index: 5;
 }
 
 .pet-shadow {
-  position: absolute;
-  bottom: 12px;
-  width: 112px;
-  height: 23px;
+  position: relative;
+  bottom: 0;
+  width: 108px;
+  height: 18px;
   border-radius: 50%;
   background: #737e6b22;
 }
@@ -230,14 +229,15 @@ body {
 .pet-name {
   font-size: 12px;
   font-weight: 700;
-  margin-top: 12px;
+  margin-top: 6px;
   text-align: center;
 }
 
 .speech-bubble {
   position: absolute;
-  top: 0;
-  right: -70px;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
   background: #fffefa;
   padding: 7px 11px;
   border-radius: 12px;
@@ -591,15 +591,14 @@ footer {
 
 .pet-image-wrap {
   position: relative;
-  margin-top: 20px;
-  width: 150px;
-  height: 135px;
+  width: 146px;
+  height: 128px;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: grab;
   animation: bob 3s ease-in-out infinite;
   transition: transform 0.2s;
-  z-index: 4;
+  z-index: 5;
 }
 
 .pet-image {
@@ -621,7 +620,8 @@ footer {
   left: 50%;
   transform: translateX(-50%);
   font-size: 29px;
-  z-index: 5;
+  z-index: 6;
+  pointer-events: none;
 }
 
 .pet-image-wrap.petted {
@@ -715,7 +715,6 @@ footer {
   .pet-image-wrap {
     width: 112px;
     height: 102px;
-    margin-top: 10px;
   }
   .pet-image-wrap .hat {
     font-size: 22px;
