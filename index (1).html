@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>My Little Space — 桌寵小日常</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .days-pill {
+      background: #edf2e9;
+      border: 1px solid #d5e0cf;
+      border-radius: 30px;
+      padding: 8px 13px;
+      color: #5d7259;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .affinity-meter i {
+      background: #e3a6b4 !important;
+    }
+    .affinity-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 10px;
+      color: #8c9489;
+      flex-wrap: wrap;
+    }
+    .affinity-rank {
+      color: #8b5d69;
+      background: #faeff2;
+      border: 1px solid #ecd6dc;
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .rename-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .rename-form input {
+      font: inherit;
+      font-size: 12px;
+      padding: 5px 8px;
+      border: 1px solid #d5ddd0;
+      border-radius: 8px;
+      background: #fff;
+      color: #343b35;
+      width: 120px;
+      max-width: 100%;
+    }
+    .rename-form button {
+      border: 1px solid #dce4d8;
+      background: #edf2e9;
+      color: #61755e;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pet-selector-card {
+      display: block;
+      background: #fffefa;
+      border: 1px solid #eeeee7;
+      border-radius: 19px;
+      padding: 20px 22px;
+      box-shadow: 0 14px 40px rgba(61, 73, 59, 0.06);
+      width: 100%;
+      min-height: 92px;
+    }
+    .pet-selector-card .eyebrow {
+      font-size: 10px;
+      letter-spacing: 2.2px;
+      color: #9ba398;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .pet-selector-card h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2f3630;
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+    .pet-selector-card .tiny-sparkle {
+      color: #cbb88f;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .pet-selector-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      width: 100%;
+    }
+    .pet-pick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #e6e8e0;
+      background: #fffefa;
+      color: #2f3630;
+      border-radius: 13px;
+      padding: 11px 13px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      min-width: 0;
+      width: 100%;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .pet-pick-btn:hover {
+      border-color: #c8d4c2;
+      background: #f8faf6;
+    }
+    .pet-pick-btn.active {
+      background: #e8efe4;
+      border-color: #b7c8ae;
+      color: #2f3630;
+      font-weight: 600;
+    }
+    .pet-pick-btn span.tag {
+      font-size: 11px;
+      color: #778874;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .invite-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .invite-btn {
+      flex: 1 1 130px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #dce5d8;
+      background: #f3f7f0;
+      color: #3f523c;
+      border-radius: 13px;
+      padding: 12px 15px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .invite-btn:hover {
+      background: #e8efe4;
+      border-color: #b7c8ae;
+    }
+    .invite-btn.visiting {
+      background: #e8efe4;
+      border-color: #a4ba99;
+    }
+    .invite-leave-btn {
+      border: 1px solid #e6dcd8;
+      background: #fdf7f5;
+      color: #8a5a50;
+      border-radius: 13px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .room-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      display: none;
+      pointer-events: none;
+    }
+    .room-bg-img.active {
+      display: block;
+    }
+    .room-scene {
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .room-scene .floor,
+    .room-scene .pet-wrap,
+    .room-scene .visitor-wrap,
+    .room-scene .room-desk,
+    .room-scene .desk-gif-stage,
+    .room-scene .room-caption {
+      position: absolute;
+    }
+    .room-scene.custom-room .floor {
+      display: none !important;
+    }
+    .room-scene .pet-wrap {
+      left: 36%;
+      bottom: 36px;
+      transform: none !important;
+      margin-top: 0;
+      width: 146px;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 20;
+      cursor: grab;
+      touch-action: none;
+      pointer-events: auto !important;
+    }
+    .room-scene .pet-wrap.dragging {
+      cursor: grabbing;
+      z-index: 30;
+    }
+    .room-scene .pet-wrap.hidden-for-desk {
+      opacity: 0;
+      pointer-events: none !important;
+    }
+    .room-scene .pet-shadow {
+      position: relative;
+      bottom: 0;
+      order: 2;
+      margin-top: -10px;
+      width: 108px;
+      height: 18px;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+    .room-scene .pet-wrap.dragging .pet-shadow {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .room-scene .pet-image-wrap {
+      order: 1;
+      margin-top: 0;
+      width: 146px;
+      height: 128px;
+      cursor: grab;
+      pointer-events: auto !important;
+      touch-action: none;
+    }
+    .room-scene .pet-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .room-scene .pet-wrap.dragging .pet-image-wrap {
+      cursor: grabbing;
+      animation: none;
+    }
+    .room-scene .pet-name {
+      order: 3;
+      margin-top: 6px;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .room-scene .speech-bubble {
+      top: -28px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+    .room-scene .visitor-wrap {
+      left: 62%;
+      bottom: 42px;
+      transform: translateX(-50%);
+      width: 140px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+      cursor: pointer;
+    }
+    .room-scene .visitor-wrap.active {
+      display: flex;
+    }
+    .room-scene .visitor-image-wrap {
+      position: relative;
+      width: 136px;
+      height: 120px;
+      display: grid;
+      place-items: center;
+      animation: bob 3.2s ease-in-out infinite;
+    }
+    .room-scene .visitor-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      display: block;
+      -webkit-user-drag: none;
+    }
+    .room-scene .visitor-shadow {
+      margin-top: -10px;
+      width: 98px;
+      height: 16px;
+      border-radius: 50%;
+      background: #737e6b22;
+    }
+    .room-scene .visitor-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5b6d58;
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 132px;
+      white-space: nowrap;
+    }
+    .room-scene .visitor-badge {
+      font-size: 9px;
+      background: #edf2e9;
+      border: 1px solid #d5e0cf;
+      color: #5d7259;
+      border-radius: 8px;
+      padding: 1px 5px;
+      flex-shrink: 0;
+    }
+    .room-scene .visitor-bubble {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fffefa;
+      border: 1px solid #e6ece2;
+      color: #4f614d;
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-size: 10px;
+      box-shadow: 0 4px 12px #0000000c;
+      white-space: nowrap;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .room-desk {
+      right: 22px;
+      bottom: 58px;
+      width: 146px;
+      height: 128px;
+      z-index: 8;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+    }
+    .room-desk.desk-hidden {
+      display: none;
+    }
+    .room-desk img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      display: block;
+    }
+    .room-desk-fallback {
+      font-size: 86px;
+      line-height: 1;
+      display: none;
+    }
+    .room-desk.fallback .room-desk-fallback {
+      display: block;
+    }
+    .desk-gif-stage {
+      right: 22px;
+      bottom: 58px;
+      width: 146px;
+      height: 128px;
+      z-index: 15;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .desk-gif-stage.active {
+      display: flex;
+    }
+    .desk-gif-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      display: block;
+    }
+    .welcome-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .game-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      background: #e9efe5;
+      border: 1px solid #cbd8c5;
+      color: #4f644c;
+      border-radius: 30px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .interaction-grid .action-button {
+      touch-action: manipulation;
+      pointer-events: auto;
+    }
+
+    /* Limu 互動小遊戲彈窗 */
+    .guess-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 42, 37, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .guess-modal-backdrop.show {
+      display: flex;
+    }
+    .guess-window {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      background: #fffefa;
+      color: #222622;
+      border: 3px solid #222622;
+      border-radius: 26px 30px 24px 28px;
+      box-shadow: 6px 8px 0 #222622;
+      padding: 18px 22px 24px;
+    }
+    .guess-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      min-height: 36px;
+    }
+    .guess-title {
+      flex: 1;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding-left: 28px;
+    }
+    .guess-close-btn {
+      width: 32px;
+      height: 32px;
+      border: 2.5px solid #222622;
+      border-radius: 10px;
+      background: #fffefa;
+      color: #222622;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .guess-close-btn:hover {
+      background: #f1efe6;
+    }
+    .guess-boxes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .guess-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .guess-box-btn {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 2.5px solid #222622;
+      border-radius: 22px 25px 20px 24px;
+      background: #f9f8f2;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .guess-box-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .guess-box-label {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 254, 250, 0.88);
+      border: 1.5px solid #222622;
+      border-radius: 8px;
+      padding: 1px 7px;
+      pointer-events: none;
+    }
+    .guess-replay-btn {
+      margin: 18px auto 0;
+      display: none;
+      border: 2px solid #222622;
+      background: #e9efe5;
+      color: #222622;
+      border-radius: 12px;
+      padding: 7px 16px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .guess-replay-btn.show {
+      display: block;
+    }
+
+    @media (max-width: 850px) {
+      .topbar {
+        height: auto;
+        min-height: 68px;
+        padding: 12px 0;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .topbar-right {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .side-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .pet-selector-card {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar {
+        height: auto;
+        padding: 10px 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .topbar-right {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      .days-pill,
+      .coin-pill,
+      .game-link-btn {
+        padding: 6px 10px;
+        font-size: 11px;
+        border-radius: 20px;
+      }
+      .welcome-actions {
+        width: 100%;
+      }
+      .dashboard {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
+      }
+      .room-panel,
+      .side-column {
+        width: 100% !important;
+        min-width: 0 !important;
+        overflow: visible !important;
+      }
+      .side-column {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+      }
+      .side-column > section.pet-selector-card {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 16px !important;
+      }
+      .pet-selector-list {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .invite-controls {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+      }
+      .room-scene .pet-wrap {
+        width: 112px;
+      }
+      .room-scene .pet-image-wrap {
+        width: 112px;
+        height: 102px;
+      }
+      .room-scene .pet-shadow {
+        width: 86px;
+        height: 14px;
+        margin-top: -8px;
+      }
+      .room-scene .speech-bubble {
+        top: -24px;
+        font-size: 9px;
+        padding: 6px 9px;
+        max-width: 145px;
+      }
+      .room-desk {
+        right: 10px;
+        bottom: 44px;
+        width: 110px;
+        height: 100px;
+      }
+      .desk-gif-stage {
+        right: 10px;
+        bottom: 44px;
+        width: 110px;
+        height: 100px;
+      }
+      .room-scene .visitor-wrap {
+        width: 102px;
+        bottom: 34px;
+      }
+      .room-scene .visitor-image-wrap {
+        width: 102px;
+        height: 90px;
+      }
+      .room-scene .visitor-shadow {
+        width: 78px;
+        height: 13px;
+      }
+      .room-scene .visitor-bubble {
+        top: -24px;
+        font-size: 9px;
+        padding: 4px 7px;
+        max-width: 135px;
+      }
+      .rename-form input {
+        width: 100%;
+        flex: 1 1 110px;
+      }
+      .guess-window {
+        padding: 16px;
+      }
+      .guess-title {
+        font-size: 16px;
+      }
+      .guess-boxes {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">✳</span><span>my little <b>space</b></span></a>
+    <div class="topbar-right">
+      <span class="date-label" id="dateLabel"></span>
+      <div class="days-pill">🗓️ 已陪伴 <span id="daysCount">1</span> 天</div>
+      <a class="game-link-btn" href="2048.html">🎮 2048 賺金幣</a>
+      <div class="coin-pill">✦ <span id="coinCount">500</span></div>
+    </div>
+  </header>
+  <main>
+    <section class="welcome-row">
+      <div>
+        <p class="eyebrow">YOUR LITTLE CORNER</p>
+        <h1>桌寵小遊戲<span>☁</span></h1>
+        <p class="subheading">拖曳移動位置；點擊或按「摸摸」進行互動。</p>
+      </div>
+      <div class="welcome-actions">
+        <a class="game-link-btn" href="2048.html">✦ 前往 2048 小遊戲</a>
+        <button class="quiet-button" id="dailyBtn" type="button">每日簽到 <span>＋</span></button>
+      </div>
+    </section>
+    <section class="dashboard">
+      <div class="room-panel panel">
+        <div class="panel-heading room-heading">
+          <div><p class="eyebrow">MY ROOM</p><h2>房間</h2></div>
+          <button class="icon-button" id="randomRoomBtn" type="button" title="隨機色調">✧</button>
+        </div>
+        <div class="room-scene" id="roomScene">
+          <img class="room-bg-img" id="roomBgImg" src="" alt="房間布景">
+          <div class="floor"></div>
+
+          <!-- 右下角桌子物件 -->
+          <div class="room-desk" id="roomDesk">
+            <img id="deskImg" src="images/room/mumudesk.png" alt="桌子">
+            <span class="room-desk-fallback" aria-hidden="true">🪑</span>
+          </div>
+
+          <!-- 觸碰桌子後取代桌子的 GIF 舞台 -->
+          <div class="desk-gif-stage" id="deskGifStage">
+            <img id="deskGifImg" src="" alt="桌子互動動畫">
+          </div>
+
+          <!-- 受邀來房間作客的 Limu / Mumu -->
+          <div class="visitor-wrap" id="visitorWrap" role="button" tabindex="0" aria-label="與訪客互動">
+            <div class="visitor-bubble" id="visitorBubble">來找你玩囉！</div>
+            <div class="visitor-image-wrap">
+              <img class="visitor-image" id="visitorImage" src="" alt="訪客寵物">
+            </div>
+            <div class="visitor-shadow"></div>
+            <div class="visitor-name">
+              <span id="visitorNameDisplay"></span>
+              <span class="visitor-badge">訪客</span>
+            </div>
+          </div>
+
+          <!-- 主人寵物人物 -->
+          <div class="pet-wrap" id="petWrap">
+            <div class="pet-image-wrap" id="pet" role="button" tabindex="0" aria-label="拖曳移動或點擊摸摸">
+              <img class="pet-image loaded" id="petImage" src="images/pet/mumuright.gif" alt="寵物">
+            </div>
+            <div class="pet-shadow"></div>
+            <div class="pet-name" id="petNameDisplay">Mumu</div>
+            <div class="speech-bubble" id="speechBubble">散步中</div>
+          </div>
+
+          <div class="room-caption"><span>✦</span> my little space</div>
+        </div>
+        <div class="room-toolbar">
+          <div><span class="online-dot"></span><span id="roomMessage">散步中</span></div>
+          <button class="text-button" type="button" data-tab="decorate">佈置 <span>↗</span></button>
+        </div>
+      </div>
+      <aside class="side-column">
+        <section class="panel pet-card">
+          <div class="panel-heading">
+            <div><p class="eyebrow">STATUS</p><h2>狀態</h2></div>
+            <span class="status-tag" id="moodTag">正常</span>
+          </div>
+          <div class="pet-card-intro">
+            <div class="mini-pet">🐾</div>
+            <div>
+              <h3 id="petCardName" style="margin:0 0 4px;">Mumu</h3>
+              <form class="rename-form">
+                <input type="text" name="pet_name" maxlength="12" value="Mumu" placeholder="新名字">
+                <button type="submit">改名</button>
+              </form>
+            </div>
+          </div>
+          <div class="stat-list">
+            <div class="stat-row"><div class="stat-label">🍓 飽食</div><div class="meter"><i id="hungerBar" style="width:80%"></i></div><b id="hungerValue">80%</b></div>
+            <div class="stat-row"><div class="stat-label">♡ 心情</div><div class="meter mood-meter"><i id="happinessBar" style="width:90%"></i></div><b id="happinessValue">90%</b></div>
+            <div class="stat-row"><div class="stat-label">☼ 體力</div><div class="meter energy-meter"><i id="energyBar" style="width:75%"></i></div><b id="energyValue">75%</b></div>
+            <div>
+              <div class="stat-row"><div class="stat-label">💞 好感度</div><div class="meter affinity-meter"><i id="affinityBar" style="width:0%"></i></div><b id="affinityValue">0%</b></div>
+              <div class="affinity-meta">
+                <span>累積 <strong id="cardDaysCount">1</strong> 天</span>
+                <span class="affinity-rank" id="affinityRank">初識</span>
+              </div>
+            </div>
+          </div>
+          <div class="interaction-grid">
+            <button class="action-button primary" id="petBtn" type="button"><span>♡</span>摸摸</button>
+            <button class="action-button" id="feedBtn" type="button"><span>🍓</span>餵食</button>
+            <button class="action-button" id="waterBtn" type="button"><span>💧</span>喝水</button>
+            <button class="action-button" id="restBtn" type="button"><span>☾</span>休息</button>
+          </div>
+        </section>
+
+        <section class="panel pet-selector-card">
+          <div class="panel-heading">
+            <div><p class="eyebrow">PETS</p><h2>寵物清單</h2></div>
+            <span class="tiny-sparkle">✦</span>
+          </div>
+          <div class="pet-selector-list" id="petSelectorList"></div>
+        </section>
+
+        <section class="panel pet-selector-card">
+          <div class="panel-heading">
+            <div><p class="eyebrow">INVITE</p><h2>邀請好友來房間</h2></div>
+            <span class="tiny-sparkle">♡</span>
+          </div>
+          <div class="invite-controls" id="inviteControls"></div>
+        </section>
+
+        <section class="panel pet-selector-card">
+          <div class="panel-heading">
+            <div><p class="eyebrow">ROOMS</p><h2>房間布景</h2></div>
+            <span class="tiny-sparkle">✦</span>
+          </div>
+          <div class="pet-selector-list" id="roomSelectorList"></div>
+        </section>
+      </aside>
+    </section>
+    <section class="bottom-section">
+      <div class="section-title"><div><p class="eyebrow">ITEMS</p><h2>物品與佈置</h2></div><p>點擊購買或切換</p></div>
+      <div class="tabs">
+        <button class="tab active" type="button" data-tab="decorate">房間色調</button>
+        <button class="tab" type="button" data-tab="wardrobe">配件</button>
+        <button class="tab" type="button" data-tab="shop">食物</button>
+      </div>
+      <div class="tab-content panel" id="tabContent"></div>
+    </section>
+  </main>
+  <footer><span>MY LITTLE SPACE</span><span>STATIC DESKTOP PET GAME</span></footer>
+</div>
+
+<!-- Limu 互動小遊戲視窗 -->
+<div class="guess-modal-backdrop" id="guessModal" role="dialog" aria-modal="true" aria-labelledby="guessTitle">
+  <div class="guess-window">
+    <div class="guess-header">
+      <div class="guess-title" id="guessTitle">猜猜看</div>
+      <button type="button" class="guess-close-btn" id="guessCloseBtn" aria-label="關閉">×</button>
+    </div>
+    <div class="guess-boxes">
+      <div class="guess-slot">
+        <button type="button" class="guess-box-btn" id="guessBox1" data-box="1">
+          <img id="guessImg1" src="" alt="框框 1">
+          <span class="guess-box-label">1</span>
+        </button>
+      </div>
+      <div class="guess-slot">
+        <button type="button" class="guess-box-btn" id="guessBox2" data-box="2">
+          <img id="guessImg2" src="" alt="框框 2">
+          <span class="guess-box-label">2</span>
+        </button>
+      </div>
+    </div>
+    <button type="button" class="guess-replay-btn" id="guessReplayBtn">再玩一次</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  (function () {
+    const el = document.getElementById("dateLabel");
+    if (!el) return;
+    const d = new Date();
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    el.textContent = `${d.getMonth() + 1}月${d.getDate()}日 · ${days[d.getDay()]}`;
+  })();
+</script>
+<script src="petgame.js"></script>
+</body>
+</html>
