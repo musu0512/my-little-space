@@ -1,4 +1,4 @@
-// My Little Space — 桌寵小日常 (main.js)
+// My Little Space — 桌寵小日常 (petgame.js)
 // 支援搭配 PHP 後端 (window.GAME_STATE) 或純前端 localStorage 運作
 
 const STORAGE_KEY_1 = "my_little_space_pet_state_v1";
@@ -48,7 +48,7 @@ function getDefaultState() {
 
 function loadInitialState() {
   if (window.GAME_STATE && typeof window.GAME_STATE === "object") {
-    return window.GAME_STATE;
+    return Object.assign(getDefaultState(), window.GAME_STATE);
   }
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_1) || "null");
@@ -59,7 +59,7 @@ function loadInitialState() {
   return getDefaultState();
 }
 
-const USE_BACKEND = Boolean(window.GAME_STATE);
+const USE_BACKEND = Boolean(window.GAME_STATE && typeof window.GAME_STATE === "object");
 const state = loadInitialState();
 
 if (!state.petNames || typeof state.petNames !== "object") {
@@ -68,6 +68,7 @@ if (!state.petNames || typeof state.petNames !== "object") {
 if (!state.affinities || typeof state.affinities !== "object") {
   state.affinities = { mumu: Number(state.affinity || 0), limu: 0 };
 }
+if (!Array.isArray(state.owned)) state.owned = ["mumu", "limu"];
 if (!state.daysCount) state.daysCount = 1;
 if (!state.roomBg) state.roomBg = "default";
 if (!state.lastLimuGameAt) state.lastLimuGameAt = 0;
@@ -479,17 +480,17 @@ function triggerMutualInteraction() {
   applyInteractPng($("petImage"), hostId);
   applyInteractPng($("visitorImage"), guestId);
 
-  $("speechBubble").textContent = `和 ${guestName} 互動中♡`;
-  $("visitorBubble").textContent = `和 ${hostName} 互動中♡`;
-  $("roomMessage").textContent = `${hostName} 與 ${guestName} 正在互動`;
+  if ($("speechBubble")) $("speechBubble").textContent = `和 ${guestName} 互動中♡`;
+  if ($("visitorBubble")) $("visitorBubble").textContent = `和 ${hostName} 互動中♡`;
+  if ($("roomMessage")) $("roomMessage").textContent = `${hostName} 與 ${guestName} 正在互動`;
 
   mutualCooldownUntil = Date.now() + MUTUAL_INTERACT_DURATION + MUTUAL_COOLDOWN_MS;
 
   mutualInteractTimer = setTimeout(() => {
     isMutualInteracting = false;
-    $("petImage").dataset.currentSrc = "";
-    $("visitorImage").dataset.currentSrc = "";
-    $("visitorBubble").textContent = "來找你玩囉！";
+    if ($("petImage")) $("petImage").dataset.currentSrc = "";
+    if ($("visitorImage")) $("visitorImage").dataset.currentSrc = "";
+    if ($("visitorBubble")) $("visitorBubble").textContent = "來找你玩囉！";
 
     if (!isDraggingPet && !isDeskReplacing && !isLimuGameActive && !isBusyAction) {
       applyWalkGif();
@@ -580,12 +581,12 @@ function enterMoveMode() {
 
   wrap.classList.add("dragging");
   applyDragMoveImage();
-  if (state.visitorId) {
+  if (state.visitorId && $("visitorImage")) {
     $("visitorImage").dataset.currentSrc = "";
     applyVisitorWalkGif();
   }
-  $("speechBubble").textContent = "移動中";
-  $("roomMessage").textContent = "移動角色中（放開後不觸發摸摸）";
+  if ($("speechBubble")) $("speechBubble").textContent = "移動中";
+  if ($("roomMessage")) $("roomMessage").textContent = "移動角色中（放開後不觸發摸摸）";
 }
 
 function updatePetPointerMove(clientX, clientY) {
@@ -627,7 +628,7 @@ function updatePetPointerMove(clientX, clientY) {
 }
 
 function finishPetPointer() {
-  if (!isPointerDownOnPet) return;
+  if (!isPointerDownOnPet) return false;
   const wasMovingMode = isDraggingPet;
   isPointerDownOnPet = false;
   isDraggingPet = false;
@@ -637,10 +638,10 @@ function finishPetPointer() {
 
   if (wasMovingMode) {
     suppressNextPetClickUntil = Date.now() + 260;
-    if (isDeskReplacing || isLimuGameActive || isMutualInteracting) return;
+    if (isDeskReplacing || isLimuGameActive || isMutualInteracting) return false;
 
     isBusyAction = false;
-    $("petImage").dataset.currentSrc = "";
+    if ($("petImage")) $("petImage").dataset.currentSrc = "";
     applyWalkGif();
     resetDeskStatusToNormal();
     toast("已移動位置");
@@ -664,10 +665,10 @@ async function performPetAction() {
   if (isDraggingPet) return;
   if (await request("pet")) {
     setPetImage("happy", 1600);
-    $("pet").classList.add("petted");
-    $("speechBubble").textContent = "摸摸中♡";
+    $("pet")?.classList.add("petted");
+    if ($("speechBubble")) $("speechBubble").textContent = "摸摸中♡";
     setTimeout(() => {
-      $("pet").classList.remove("petted");
+      $("pet")?.classList.remove("petted");
       if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal();
     }, 1600);
   }
@@ -701,8 +702,8 @@ function triggerDeskCollisionGif() {
   };
   stageImg.src = gifPath;
 
-  $("speechBubble").textContent = "桌子使用中";
-  $("roomMessage").textContent = "桌子使用中";
+  if ($("speechBubble")) $("speechBubble").textContent = "桌子使用中";
+  if ($("roomMessage")) $("roomMessage").textContent = "桌子使用中";
 
   deskCooldownUntil = Date.now() + DESK_REPLACE_DURATION + DESK_COOLDOWN_MS;
 
@@ -713,7 +714,7 @@ function triggerDeskCollisionGif() {
     petWrap.classList.remove("hidden-for-desk");
 
     isDeskReplacing = false;
-    $("petImage").dataset.currentSrc = "";
+    if ($("petImage")) $("petImage").dataset.currentSrc = "";
     applyWalkGif();
     resetDeskStatusToNormal();
 
@@ -766,8 +767,8 @@ function enterLimuGamePrompt() {
     img.dataset.currentSrc = "limugame";
     setImgWithFallback(img, ["images/pet/limugame.png", "images/pet/game.png"], DEFAULT_IMAGES.happy);
   }
-  $("speechBubble").textContent = "點我玩小遊戲！";
-  $("roomMessage").textContent = "Limu 準備了小遊戲（點擊人物開始）";
+  if ($("speechBubble")) $("speechBubble").textContent = "點我玩小遊戲！";
+  if ($("roomMessage")) $("roomMessage").textContent = "Limu 準備了小遊戲（點擊人物開始）";
   toast("Limu 準備了互動小遊戲，點擊人物開始！");
 }
 
@@ -784,6 +785,7 @@ function checkLimuHourlyGame() {
 
 function openGuessModal() {
   const modal = $("guessModal");
+  if (!modal) return;
   const titleEl = $("guessTitle");
   const box1 = $("guessBox1");
   const box2 = $("guessBox2");
@@ -791,10 +793,10 @@ function openGuessModal() {
   const img2 = $("guessImg2");
   const replayBtn = $("guessReplayBtn");
 
-  titleEl.textContent = "猜猜看";
-  box1.disabled = false;
-  box2.disabled = false;
-  replayBtn.classList.remove("show");
+  if (titleEl) titleEl.textContent = "猜猜看";
+  if (box1) box1.disabled = false;
+  if (box2) box2.disabled = false;
+  if (replayBtn) replayBtn.classList.remove("show");
 
   setImgWithFallback(img1, ["images/game/box.png", "images/pet/box.png"], DEFAULT_IMAGES.idle);
   setImgWithFallback(img2, ["images/game/box.png", "images/pet/box.png"], DEFAULT_IMAGES.idle);
@@ -804,11 +806,11 @@ function openGuessModal() {
 }
 
 function closeGuessModal() {
-  $("guessModal").classList.remove("show");
+  $("guessModal")?.classList.remove("show");
   if (isLimuGameActive) {
     isLimuGameActive = false;
     isBusyAction = false;
-    $("petImage").dataset.currentSrc = "";
+    if ($("petImage")) $("petImage").dataset.currentSrc = "";
     resetDeskStatusToNormal();
     applyWalkGif();
     pickNextWalkTarget();
@@ -822,20 +824,20 @@ async function handleGuessPick(chosenBox) {
   const titleEl = $("guessTitle");
   const replayBtn = $("guessReplayBtn");
 
-  box1.disabled = true;
-  box2.disabled = true;
+  if (box1) box1.disabled = true;
+  if (box2) box2.disabled = true;
 
   const isCorrect = Math.random() < 0.5;
 
   if (isCorrect) {
-    titleEl.textContent = "猜對了！";
+    if (titleEl) titleEl.textContent = "猜對了！";
     setImgWithFallback(
       chosenImg,
       ["images/game/correct.png", "images/pet/correct.png"],
       DEFAULT_IMAGES.happy
     );
   } else {
-    titleEl.textContent = "猜錯了！";
+    if (titleEl) titleEl.textContent = "猜錯了！";
     setImgWithFallback(
       chosenImg,
       ["images/game/wrong.png", "images/pet/wrong.png"],
@@ -843,7 +845,7 @@ async function handleGuessPick(chosenBox) {
     );
   }
 
-  replayBtn.classList.add("show");
+  if (replayBtn) replayBtn.classList.add("show");
   await request("limu_game_result", { won: isCorrect, box: chosenBox });
 }
 
@@ -882,7 +884,6 @@ function walkLoop() {
     checkDeskCollision();
   }
 
-  // 受邀訪客獨立散步動畫
   const vWrap = $("visitorWrap");
   if (vWrap && state.visitorId && !isMutualInteracting && visitorIsMoving) {
     const vDiff = visitorTargetPercent - visitorPosPercent;
@@ -934,7 +935,14 @@ async function request(action, extra = {}) {
     if (action !== "tick") toast(data.message);
     return true;
   } catch (err) {
-    return false;
+    const res = handleLocalAction(action, extra);
+    if (!res.ok) {
+      toast(res.message);
+      return false;
+    }
+    render();
+    if (action !== "tick") toast(res.message);
+    return true;
   }
 }
 
@@ -1069,7 +1077,7 @@ async function dismissVisitor() {
   wasTouchingPet = false;
   clearTimeout(visitorPauseTimer);
   clearTimeout(mutualInteractTimer);
-  $("petImage").dataset.currentSrc = "";
+  if ($("petImage")) $("petImage").dataset.currentSrc = "";
   render();
   resetDeskStatusToNormal();
   await request("dismiss_visitor");
@@ -1221,11 +1229,12 @@ function render() {
 }
 
 function showTab(tab) {
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const targetTab = catalog[tab] ? tab : "decorate";
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === targetTab));
   const grid = document.createElement("div");
   grid.className = "item-grid";
 
-  catalog[tab].forEach(item => {
+  catalog[targetTab].forEach(item => {
     const owned = state.owned.includes(item.id);
     const food = ["food", "drink"].includes(item.type);
     const equipped = (item.type === "theme" && state.theme === item.value) ||
@@ -1237,21 +1246,22 @@ function showTab(tab) {
     card.innerHTML = `<div class="item-visual">${item.visual}</div><strong>${item.name}</strong><small>${item.desc}</small>`;
 
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.textContent = food ? `${item.price} ✦` : owned ? (equipped ? "使用中" : "套用") : `${item.price} ✦`;
     btn.disabled = (!owned && state.coins < item.price);
 
     btn.onclick = async () => {
-      if (await request("buy", {item})) {
+      if (await request("buy", { item })) {
         if (item.type === "food") {
           setPetImage("eat", 1600);
-          $("speechBubble").textContent = "進食中";
+          if ($("speechBubble")) $("speechBubble").textContent = "進食中";
           setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1600);
         } else if (item.type === "drink") {
           setPetImage("drink", 1400);
-          $("speechBubble").textContent = "已喝水";
+          if ($("speechBubble")) $("speechBubble").textContent = "已喝水";
           setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1400);
         }
-        showTab(tab);
+        showTab(targetTab);
       }
     };
     card.append(btn);
@@ -1260,11 +1270,25 @@ function showTab(tab) {
   $("tabContent")?.replaceChildren(grid);
 }
 
+let petGameInitialized = false;
+
 function initPetGame() {
-  document.querySelectorAll(".tab,[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  if (petGameInitialized) return;
+  petGameInitialized = true;
+
+  document.querySelectorAll(".tab,[data-tab]").forEach(b => {
+    b.addEventListener("click", () => {
+      const tabName = b.dataset.tab;
+      if (!tabName) return;
+      showTab(tabName);
+      if (b.classList.contains("text-button")) {
+        document.querySelector(".bottom-section")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  });
 
   const renameForm = document.querySelector(".rename-form");
-  if (renameForm && !USE_BACKEND) {
+  if (renameForm) {
     renameForm.addEventListener("submit", e => {
       e.preventDefault();
       const input = renameForm.querySelector('input[name="pet_name"]');
@@ -1280,35 +1304,28 @@ function initPetGame() {
       if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
       preparePetPointerDown(e.clientX, e.clientY);
     });
-
-    petWrap.addEventListener("pointermove", e => {
-      if (!isPointerDownOnPet) return;
-      updatePetPointerMove(e.clientX, e.clientY);
-    });
-
-    petWrap.addEventListener("pointerup", () => {
-      if (!isPointerDownOnPet) return;
-      finishPetPointer();
-    });
-
-    petWrap.addEventListener("pointercancel", () => {
-      finishPetPointer();
-    });
   }
+
+  document.addEventListener("pointermove", e => {
+    if (!isPointerDownOnPet) return;
+    updatePetPointerMove(e.clientX, e.clientY);
+  });
+
+  document.addEventListener("pointerup", () => {
+    if (!isPointerDownOnPet) return;
+    const shouldPet = finishPetPointer();
+    if (shouldPet) {
+      performPetAction();
+    }
+  });
+
+  document.addEventListener("pointercancel", () => {
+    if (!isPointerDownOnPet) return;
+    finishPetPointer();
+  });
 
   const petEl = $("pet");
   if (petEl) {
-    petEl.addEventListener("click", e => {
-      e.stopPropagation();
-      if (Date.now() < suppressNextPetClickUntil) return;
-      if (isDraggingPet) return;
-      if (isLimuGameActive || (state.petId === "limu" && $("petImage")?.dataset.currentSrc === "limugame")) {
-        openGuessModal();
-        return;
-      }
-      performPetAction();
-    });
-
     petEl.addEventListener("keydown", e => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -1325,10 +1342,10 @@ function initPetGame() {
     $("visitorWrap").addEventListener("click", async () => {
       if (!state.visitorId) return;
       const lines = ["好喜歡你的房間！", "一起散步吧～", "今天天氣真好！", "謝謝你邀請我來！"];
-      $("visitorBubble").textContent = lines[Math.floor(Math.random() * lines.length)];
+      if ($("visitorBubble")) $("visitorBubble").textContent = lines[Math.floor(Math.random() * lines.length)];
       clearTimeout(visitorBubbleTimer);
       visitorBubbleTimer = setTimeout(() => {
-        $("visitorBubble").textContent = "來找你玩囉！";
+        if ($("visitorBubble")) $("visitorBubble").textContent = "來找你玩囉！";
       }, 2500);
       await request("interact_visitor");
     });
@@ -1338,7 +1355,7 @@ function initPetGame() {
     $("feedBtn").onclick = async () => {
       if (await request("feed")) {
         setPetImage("eat", 1600);
-        $("speechBubble").textContent = "進食中";
+        if ($("speechBubble")) $("speechBubble").textContent = "進食中";
         setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1600);
       }
     };
@@ -1348,7 +1365,7 @@ function initPetGame() {
     $("waterBtn").onclick = async () => {
       if (await request("water")) {
         setPetImage("drink", 1400);
-        $("speechBubble").textContent = "已喝水";
+        if ($("speechBubble")) $("speechBubble").textContent = "已喝水";
         setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1400);
       }
     };
@@ -1358,10 +1375,10 @@ function initPetGame() {
     $("restBtn").onclick = async () => {
       if (await request("rest")) {
         setPetImage("sleep", 3000);
-        $("pet").classList.add("sleeping");
-        $("speechBubble").textContent = "休息中";
+        $("pet")?.classList.add("sleeping");
+        if ($("speechBubble")) $("speechBubble").textContent = "休息中";
         setTimeout(() => {
-          $("pet").classList.remove("sleeping");
+          $("pet")?.classList.remove("sleeping");
           if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal();
         }, 3000);
       }
@@ -1382,9 +1399,6 @@ function initPetGame() {
   }, 60000);
 
   try {
-    if (!Array.isArray(state.owned)) state.owned = ["mumu", "limu"];
-    if (!state.petId) state.petId = "mumu";
-    if (!state.roomBg) state.roomBg = "default";
     render();
     showTab("decorate");
   } catch (err) {
@@ -1393,6 +1407,7 @@ function initPetGame() {
     renderRoomSelector();
     showTab("decorate");
   }
+
   checkLimuHourlyGame();
   pickNextWalkTarget();
   if (state.visitorId) pickNextVisitorTarget();
@@ -1404,3 +1419,10 @@ if (document.readyState === "loading") {
 } else {
   initPetGame();
 }
+```[cite: 5]
+
+---
+
+### 使用提醒
+* **檔名與位置**：請將這段內容存成 `petgame.js`，放在與 `index (8).html`（或你的主頁 HTML）**同一個資料夾**中[cite: 4, 5]。
+* **若仍有區塊沒出現**：按 `F12` 看一下 **Console** 是否有紅字錯誤（例如 `404` 或 `assets/css/style.css` 找不到），把錯誤訊息貼給我，我可以再針對性調整。
