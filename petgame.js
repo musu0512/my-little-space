@@ -1,5 +1,5 @@
+
 // My Little Space — 桌寵小日常 (petgame.js)
-// 支援搭配 PHP 後端 (window.GAME_STATE) 或純前端 localStorage 運作
 
 const STORAGE_KEY_1 = "my_little_space_pet_state_v1";
 
@@ -195,8 +195,8 @@ function handleLocalAction(action, extra = {}) {
       message = "摸摸完成（好感度 +5）";
       break;
     case "feed":
-      if (state.coins < 8) return { ok: false, message: "金幣不足" };
-      state.coins -= 8;
+      if (Number(state.coins || 0) < 8) return { ok: false, message: "金幣不足" };
+      state.coins = Number(state.coins) - 8;
       state.hunger = clampStat(state.hunger + 22);
       state.happiness = clampStat(state.happiness + 4);
       addLocalAffinity(4);
@@ -218,7 +218,7 @@ function handleLocalAction(action, extra = {}) {
       const today = getTodayStr();
       if (state.lastDaily === today) return { ok: false, message: "今日已領取" };
       state.lastDaily = today;
-      state.coins += 30;
+      state.coins = Number(state.coins || 0) + 30;
       addLocalAffinity(6);
       message = "獲得 30 金幣與好感度 +6";
       break;
@@ -260,8 +260,8 @@ function handleLocalAction(action, extra = {}) {
         message = "已套用";
         break;
       }
-      if (state.coins < price) return { ok: false, message: "金幣不足" };
-      state.coins -= price;
+      if (Number(state.coins || 0) < price) return { ok: false, message: "金幣不足" };
+      state.coins = Number(state.coins) - price;
       if (!isFood) state.owned.push(id);
       if (type === "food") {
         state.hunger = clampStat(state.hunger + Number(item.amount || 20));
@@ -311,7 +311,6 @@ function getAffinityRank(score) {
   return "初識";
 }
 
-// ===== 主人寵物走動 & 滑鼠拖曳 & 桌子碰撞事件 & Limu 小遊戲 =====
 let petPosPercent = 36;
 let petBottomPx = 36;
 let petTargetPercent = 65;
@@ -335,7 +334,6 @@ let deskReplaceTimer = null;
 let deskCooldownUntil = 0;
 let wasTouchingDesk = false;
 
-// ===== 受邀訪客獨立走動與人物互相觸碰互動變數 =====
 let visitorPosPercent = 64;
 let visitorTargetPercent = 28;
 let visitorFacing = "left";
@@ -624,6 +622,7 @@ function updatePetPointerMove(clientX, clientY) {
   petBottomPx = nextBottomPx;
 
   wrap.style.transform = "none";
+  wrap.style.top = "auto";
   wrap.style.left = `${nextLeftPx.toFixed(1)}px`;
   wrap.style.bottom = `${nextBottomPx.toFixed(1)}px`;
 
@@ -884,6 +883,7 @@ function walkLoop() {
       applyWalkGif();
     }
     wrap.style.transform = "none";
+    wrap.style.top = "auto";
     wrap.style.left = `${petPosPercent.toFixed(2)}%`;
     wrap.style.bottom = `${petBottomPx}px`;
     checkDeskCollision();
@@ -1098,6 +1098,7 @@ function selectRoom(roomObj) {
 function renderPetSelector() {
   const box = $("petSelectorList");
   if (!box) return;
+  box.style.display = "grid";
   box.innerHTML = "";
   petList.forEach(pet => {
     const active = state.petId === pet.id;
@@ -1115,6 +1116,7 @@ function renderPetSelector() {
 function renderInviteControls() {
   const box = $("inviteControls");
   if (!box) return;
+  box.style.display = "flex";
   box.innerHTML = "";
 
   const friend = petList.find(p => p.id !== state.petId);
@@ -1168,6 +1170,7 @@ function renderVisitor() {
 function renderRoomSelector() {
   const box = $("roomSelectorList");
   if (!box) return;
+  box.style.display = "grid";
   box.innerHTML = "";
   roomList.forEach(room => {
     const active = state.roomBg === room.id;
@@ -1196,11 +1199,11 @@ function render() {
   }
 
   ["hunger", "happiness", "energy"].forEach(k => {
-    if ($(k + "Bar")) $(k + "Bar").style.width = state[k] + "%";
-    if ($(k + "Value")) $(k + "Value").textContent = state[k] + "%";
+    if ($(k + "Bar")) $(k + "Bar").style.width = clampStat(state[k]) + "%";
+    if ($(k + "Value")) $(k + "Value").textContent = clampStat(state[k]) + "%";
   });
-  if ($("affinityBar")) $("affinityBar").style.width = curAff + "%";
-  if ($("affinityValue")) $("affinityValue").textContent = curAff + "%";
+  if ($("affinityBar")) $("affinityBar").style.width = clampStat(curAff) + "%";
+  if ($("affinityValue")) $("affinityValue").textContent = clampStat(curAff) + "%";
   if ($("affinityRank")) $("affinityRank").textContent = getAffinityRank(curAff);
 
   if ($("moodTag")) $("moodTag").textContent = state.happiness > 65 ? "良好" : state.happiness > 35 ? "普通" : "偏低";
@@ -1253,7 +1256,7 @@ function showTab(tab) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = food ? `${item.price} ✦` : owned ? (equipped ? "使用中" : "套用") : `${item.price} ✦`;
-    btn.disabled = (!owned && state.coins < item.price);
+    btn.disabled = (!owned && Number(state.coins || 0) < item.price);
 
     btn.onclick = async () => {
       if (await request("buy", { item })) {
@@ -1280,6 +1283,10 @@ let petGameInitialized = false;
 function initPetGame() {
   if (petGameInitialized) return;
   petGameInitialized = true;
+
+  renderPetSelector();
+  renderInviteControls();
+  renderRoomSelector();
 
   document.querySelectorAll(".tab,[data-tab]").forEach(b => {
     b.addEventListener("click", () => {
@@ -1309,7 +1316,7 @@ function initPetGame() {
     petWrap.addEventListener("pointerdown", e => {
       if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
       e.preventDefault();
-      petWrap.setPointerCapture?.(e.pointerId);
+      try { petWrap.setPointerCapture?.(e.pointerId); } catch (_) {}
       preparePetPointerDown(e.clientX, e.clientY);
     });
   }
@@ -1407,15 +1414,8 @@ function initPetGame() {
     checkLimuHourlyGame();
   }, 60000);
 
-  try {
-    render();
-    showTab("decorate");
-  } catch (err) {
-    renderPetSelector();
-    renderInviteControls();
-    renderRoomSelector();
-    showTab("decorate");
-  }
+  render();
+  showTab("decorate");
 
   checkLimuHourlyGame();
   pickNextWalkTarget();
@@ -1429,3 +1429,4 @@ if (document.readyState === "loading") {
   initPetGame();
 }
 ```[cite: 5]
+
