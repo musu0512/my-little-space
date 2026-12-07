@@ -476,13 +476,7 @@
       padding: 1px 7px;
       pointer-events: none;
     }
-    .guess-bar {
-      width: 78%;
-      height: 24px;
-      background: #1c1f1c;
-      border-radius: 4px;
-    }
-    .guess-replay-btn {
+.guess-replay-btn {
       margin: 18px auto 0;
       display: none;
       border: 2px solid #222622;
@@ -682,7 +676,7 @@
 <div class="guess-modal-backdrop" id="guessModal" role="dialog" aria-modal="true" aria-labelledby="guessTitle">
   <div class="guess-window">
     <div class="guess-header">
-      <div class="guess-title" id="guessTitle">猜猜看 1 還是 2</div>
+      <div class="guess-title" id="guessTitle">猜猜看</div>
       <button type="button" class="guess-close-btn" id="guessCloseBtn" aria-label="關閉">×</button>
     </div>
     <div class="guess-boxes">
@@ -691,15 +685,13 @@
           <img id="guessImg1" src="" alt="框框 1">
           <span class="guess-box-label">1</span>
         </button>
-        <div class="guess-bar"></div>
-      </div>
+</div>
       <div class="guess-slot">
         <button type="button" class="guess-box-btn" id="guessBox2" data-box="2">
           <img id="guessImg2" src="" alt="框框 2">
           <span class="guess-box-label">2</span>
         </button>
-        <div class="guess-bar"></div>
-      </div>
+</div>
     </div>
     <button type="button" class="guess-replay-btn" id="guessReplayBtn">再玩一次</button>
   </div>
