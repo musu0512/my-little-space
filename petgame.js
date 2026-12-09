@@ -697,7 +697,7 @@ async function performPetAction() {
   if (await request("pet")) {
     setPetImage("happy", 1600);
     $("pet")?.classList.add("petted");
-    if ($("speechBubble")) $("speechBubble").textContent = "摸摸中♡";
+    if ($("speechBubble")) $("speechBubble").textContent = "摸摸中…";
     setTimeout(() => {
       $("pet")?.classList.remove("petted");
       if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal();
@@ -876,7 +876,7 @@ async function handleGuessPick(chosenBox) {
       DEFAULT_IMAGES.happy
     );
   } else {
-    if (titleEl) titleEl.textContent = "猜錯了！";
+    if (titleEl) titleEl.textContent = "麵包烤焦了！";
     setImgWithFallback(
       chosenImg,
       ["images/game/wrong.png", "images/pet/wrong.png"],
