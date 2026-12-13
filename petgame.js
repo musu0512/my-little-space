@@ -74,7 +74,7 @@ const I18N = {
       dismissBtn: "請回家",
       guessTitle: "猜猜看",
       guessWin: "猜對了！",
-      guessLose: "猜錯了！"
+      guessLose: "麵包烤焦了！"
     },
     msg: {
       done: "完成",
@@ -358,7 +358,7 @@ const I18N = {
       dismissBtn: "お見送り",
       guessTitle: "どっちかな？",
       guessWin: "あたり！",
-      guessLose: "はずれ！"
+      guessLose: "パンこげこげになっちゃった"
     },
     msg: {
       done: "完了",
