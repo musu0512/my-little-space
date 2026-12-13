@@ -719,11 +719,11 @@
 <body>
 <div class="app-shell">
   <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">✳</span><span>my little <b>space</b></span></a>
+    <a class="brand" href="#"><span>my little <b>space</b></span></a>
     <div class="topbar-right">
       <span class="date-label" id="dateLabel"></span>
-      <div class="days-pill">🗓️ 已陪伴 <span id="daysCount">1</span> 天</div>
-      <a class="game-link-btn" href="2048.html">🎮 2048 賺金幣</a>
+      <div class="days-pill">已陪伴 <span id="daysCount">1</span> 天</div>
+      <a class="game-link-btn" href="2048.html">2048 賺金幣</a>
       <div class="coin-pill">✦ <span id="coinCount">500</span></div>
     </div>
   </header>
@@ -731,7 +731,7 @@
     <section class="welcome-row">
       <div>
         <p class="eyebrow">YOUR LITTLE CORNER</p>
-        <h1>桌寵小遊戲<span>☁</span></h1>
+        <h1>桌寵小遊戲</h1>
         <p class="subheading">拖曳移動位置；點擊或按「摸摸」進行互動。</p>
       </div>
       <div class="welcome-actions">
@@ -807,11 +807,11 @@
             </div>
           </div>
           <div class="stat-list">
-            <div class="stat-row"><div class="stat-label">🍓 飽食</div><div class="meter"><i id="hungerBar" style="width:80%"></i></div><b id="hungerValue">80%</b></div>
-            <div class="stat-row"><div class="stat-label">♡ 心情</div><div class="meter mood-meter"><i id="happinessBar" style="width:90%"></i></div><b id="happinessValue">90%</b></div>
-            <div class="stat-row"><div class="stat-label">☼ 體力</div><div class="meter energy-meter"><i id="energyBar" style="width:75%"></i></div><b id="energyValue">75%</b></div>
+            <div class="stat-row"><div class="stat-label">飽食</div><div class="meter"><i id="hungerBar" style="width:80%"></i></div><b id="hungerValue">80%</b></div>
+            <div class="stat-row"><div class="stat-label">心情</div><div class="meter mood-meter"><i id="happinessBar" style="width:90%"></i></div><b id="happinessValue">90%</b></div>
+            <div class="stat-row"><div class="stat-label">體力</div><div class="meter energy-meter"><i id="energyBar" style="width:75%"></i></div><b id="energyValue">75%</b></div>
             <div>
-              <div class="stat-row"><div class="stat-label">💞 好感度</div><div class="meter affinity-meter"><i id="affinityBar" style="width:0%"></i></div><b id="affinityValue">0%</b></div>
+              <div class="stat-row"><div class="stat-label">好感度</div><div class="meter affinity-meter"><i id="affinityBar" style="width:0%"></i></div><b id="affinityValue">0%</b></div>
               <div class="affinity-meta">
                 <span>累積 <strong id="cardDaysCount">1</strong> 天</span>
                 <span class="affinity-rank" id="affinityRank">初識</span>
@@ -898,6 +898,32 @@
     const d = new Date();
     const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     el.textContent = `${d.getMonth() + 1}月${d.getDate()}日 · ${days[d.getDay()]}`;
+  })();
+</script>
+<script>
+  (function () {
+    const iconRegex = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}✳☁🍓♡☼💞🗓️🎮🐾]/gu;
+    function cleanDynamicIcons() {
+      ["#petSelectorList", "#inviteControls", "#roomSelectorList"].forEach((sel) => {
+        const box = document.querySelector(sel);
+        if (!box) return;
+        box.querySelectorAll("img, svg, .pet-icon, .room-icon, .avatar, .emoji").forEach((el) => el.remove());
+        const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = walker.nextNode())) {
+          if (n.parentElement && n.parentElement.tagName === "SCRIPT") continue;
+          const cleaned = n.nodeValue.replace(iconRegex, "").replace(/^\s+/, "");
+          if (cleaned !== n.nodeValue) n.nodeValue = cleaned;
+        }
+      });
+    }
+    cleanDynamicIcons();
+    const obs = new MutationObserver(() => {
+      obs.disconnect();
+      cleanDynamicIcons();
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
   })();
 </script>
 <script src="petgame.js"></script>
