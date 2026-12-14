@@ -264,13 +264,13 @@ body {
   background: #c9cbc4;
 }
 
-/* 右下角桌子 */
+/* 右下角桌子：與寵物角色同高（146x132） */
 .room-desk {
   position: absolute;
   right: 22px;
-  bottom: 22px;
+  bottom: 20px;
   width: 146px;
-  height: 128px;
+  height: 132px;
   z-index: 8;
   display: flex;
   align-items: flex-end;
@@ -301,13 +301,13 @@ body {
   display: block;
 }
 
-/* 桌子互動 GIF 舞台 */
+/* 桌子互動 GIF 舞台：與桌子及寵物同高 */
 .desk-gif-stage {
   position: absolute;
   right: 22px;
-  bottom: 22px;
+  bottom: 20px;
   width: 146px;
-  height: 128px;
+  height: 132px;
   z-index: 15;
   display: none;
   align-items: flex-end;
@@ -327,11 +327,11 @@ body {
   display: block;
 }
 
-/* 主人寵物人物 */
+/* 主人寵物人物（與桌子同高） */
 .pet-wrap {
   position: absolute;
   left: 36%;
-  bottom: 18px;
+  bottom: 20px;
   width: 146px;
   height: auto;
   display: flex;
@@ -356,7 +356,7 @@ body {
 .pet-image-wrap {
   position: relative;
   width: 146px;
-  height: 128px;
+  height: 132px;
   display: grid;
   place-items: center;
   cursor: grab;
@@ -462,13 +462,13 @@ body {
   border-color: #fffefa transparent transparent;
 }
 
-/* 訪客寵物 */
+/* 訪客寵物（與寵物及桌子同高） */
 .visitor-wrap {
   position: absolute;
   left: 62%;
-  bottom: 22px;
+  bottom: 20px;
   transform: translateX(-50%);
-  width: 140px;
+  width: 146px;
   display: none;
   flex-direction: column;
   align-items: center;
@@ -482,8 +482,8 @@ body {
 
 .visitor-image-wrap {
   position: relative;
-  width: 136px;
-  height: 120px;
+  width: 146px;
+  height: 132px;
   display: grid;
   place-items: center;
   animation: bob 3.2s ease-in-out infinite;
@@ -500,8 +500,8 @@ body {
 
 .visitor-shadow {
   margin-top: -10px;
-  width: 98px;
-  height: 16px;
+  width: 104px;
+  height: 17px;
   border-radius: 50%;
   background: #737e6b22;
 }
@@ -1191,7 +1191,7 @@ footer {
   }
 }
 
-/* 手機版面 */
+/* 手機版面（人與桌子同高：112x104） */
 @media (max-width: 560px) {
   .app-shell {
     padding: 0 12px;
@@ -1244,11 +1244,11 @@ footer {
   }
   .pet-wrap {
     width: 112px;
-    bottom: 14px;
+    bottom: 16px;
   }
   .pet-image-wrap {
     width: 112px;
-    height: 102px;
+    height: 104px;
   }
   .pet-image-wrap .hat {
     font-size: 22px;
@@ -1267,21 +1267,21 @@ footer {
   .room-desk,
   .desk-gif-stage {
     right: 10px;
-    bottom: 18px;
-    width: 110px;
-    height: 100px;
+    bottom: 16px;
+    width: 112px;
+    height: 104px;
   }
   .visitor-wrap {
-    width: 102px;
-    bottom: 18px;
+    width: 112px;
+    bottom: 16px;
   }
   .visitor-image-wrap {
-    width: 102px;
-    height: 90px;
+    width: 112px;
+    height: 104px;
   }
   .visitor-shadow {
-    width: 78px;
-    height: 13px;
+    width: 82px;
+    height: 14px;
   }
   .visitor-bubble {
     top: -24px;
