@@ -418,11 +418,11 @@ const I18N = {
       "♡ 心情": "♡ ごきげん",
       "☼ 體力": "☼ 体力",
       "💞 好感度": "💞 好感度",
-      "寵物清單": "ペット一覧",
-      "邀請好友來房間": "お友達を部屋に招待",
-      "房間布景": "部屋の背景",
-      "物品與佈置": "アイテム＆模様替え",
-      "點擊購買・切り替え": "タップで購入・切り替え",
+      "ペット一覧": "ペット一覧",
+      "お友達を部屋に招待": "お友達を部屋に招待",
+      "部屋の背景": "部屋の背景",
+      "アイテム＆模様替え": "アイテム＆模様替え",
+      "タップで購入・切り替え": "タップで購入・切り替え",
       "部屋の色調": "部屋の色調",
       "アクセサリー": "アクセサリー",
       "おやつ": "おやつ",
@@ -681,20 +681,38 @@ function getDefaultState() {
 }
 
 function loadInitialState() {
-  if (window.GAME_STATE && typeof window.GAME_STATE === "object") {
-    return Object.assign(getDefaultState(), window.GAME_STATE);
-  }
+  let localSaved = null;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_1) || "null");
-    if (saved && typeof saved === "object") {
-      return Object.assign(getDefaultState(), saved);
-    }
+    localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY_1) || "null");
   } catch (e) {}
-  return getDefaultState();
+
+  const merged = getDefaultState();
+  if (localSaved && typeof localSaved === "object") {
+    Object.assign(merged, localSaved);
+  }
+  if (window.GAME_STATE && typeof window.GAME_STATE === "object") {
+    const serverRoomBgMap = window.GAME_STATE.roomBgMap;
+    Object.assign(merged, window.GAME_STATE);
+    if (localSaved && localSaved.roomBgMap && typeof localSaved.roomBgMap === "object") {
+      merged.roomBgMap = Object.assign({}, localSaved.roomBgMap, serverRoomBgMap || {});
+    }
+  }
+  return merged;
 }
 
 const USE_BACKEND = Boolean(window.GAME_STATE && typeof window.GAME_STATE === "object");
 const state = loadInitialState();
+
+function normalizeRoomBgMap() {
+  if (!state.roomBgMap || typeof state.roomBgMap !== "object") {
+    state.roomBgMap = {};
+  }
+  const activePet = state.petId || "mumu";
+  if (!state.roomBgMap.mumu) state.roomBgMap.mumu = activePet === "mumu" ? (state.roomBg || "default") : "default";
+  if (!state.roomBgMap.limu) state.roomBgMap.limu = activePet === "limu" ? (state.roomBg || "default") : "default";
+  if (!state.roomBgMap[activePet]) state.roomBgMap[activePet] = state.roomBg || "default";
+  state.roomBg = state.roomBgMap[activePet] || "default";
+}
 
 if (!state.petNames || typeof state.petNames !== "object") {
   state.petNames = { mumu: "Mumu", limu: "Limu" };
@@ -705,13 +723,7 @@ if (!state.affinities || typeof state.affinities !== "object") {
 if (!Array.isArray(state.owned)) state.owned = ["mumu", "limu"];
 if (!state.daysCount) state.daysCount = 1;
 if (!state.roomBg) state.roomBg = "default";
-if (!state.roomBgMap || typeof state.roomBgMap !== "object") {
-  state.roomBgMap = { mumu: state.roomBg || "default", limu: "default" };
-} else {
-  if (!state.roomBgMap.mumu) state.roomBgMap.mumu = state.roomBg || "default";
-  if (!state.roomBgMap.limu) state.roomBgMap.limu = "default";
-}
-state.roomBg = state.roomBgMap[state.petId || "mumu"] || state.roomBg || "default";
+normalizeRoomBgMap();
 if (!state.lastLimuGameAt) state.lastLimuGameAt = 0;
 if (!state.visitorId) state.visitorId = "";
 
@@ -767,12 +779,14 @@ function addLocalAffinity(delta, petId = null) {
 }
 
 function saveLocalState() {
+  normalizeRoomBgMap();
   try {
     localStorage.setItem(STORAGE_KEY_1, JSON.stringify(state));
   } catch (e) {}
 }
 
 function handleLocalAction(action, extra = {}) {
+  normalizeRoomBgMap();
   let message = t("msg.done");
   switch (action) {
     case "rename": {
@@ -1599,6 +1613,9 @@ function walkLoop() {
 }
 
 async function request(action, extra = {}) {
+  normalizeRoomBgMap();
+  const payload = Object.assign({ action }, extra, { roomBgMap: state.roomBgMap });
+
   if (!USE_BACKEND) {
     const res = handleLocalAction(action, extra);
     if (!res.ok) {
@@ -1614,11 +1631,31 @@ async function request(action, extra = {}) {
     const response = await fetch(location.href, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, ...extra })
+      body: JSON.stringify(payload)
     });
     const data = await response.json();
     if (!data.ok) { toast(data.message); return false; }
-    Object.assign(state, data.state);
+
+    const prevMap = Object.assign({}, state.roomBgMap);
+    const activePetBefore = state.petId;
+    Object.assign(state, data.state || {});
+
+    if (data.state && data.state.roomBgMap && typeof data.state.roomBgMap === "object") {
+      state.roomBgMap = Object.assign({}, prevMap, data.state.roomBgMap);
+    } else {
+      state.roomBgMap = prevMap;
+    }
+
+    const activePet = state.petId || activePetBefore || "mumu";
+    if (action === "select_room" && extra.roomBg) {
+      state.roomBgMap[activePet] = extra.roomBg;
+      state.roomBg = extra.roomBg;
+    } else {
+      state.roomBg = state.roomBgMap[activePet] || state.roomBg || "default";
+      state.roomBgMap[activePet] = state.roomBg;
+    }
+    saveLocalState();
+
     render();
     if (action !== "tick") toast(data.message);
     return true;
@@ -1646,6 +1683,7 @@ function toast(msg) {
 function setRoomBg() {
   const bgImg = $("roomBgImg");
   if (!bgImg) return;
+  normalizeRoomBgMap();
   const roomKey = state.roomBg || "default";
 
   if (roomKey === "default") {
@@ -1654,14 +1692,19 @@ function setRoomBg() {
     return;
   }
 
-  const path = `images/room/room_${roomKey}.png`;
+  const targetSrc = `images/room/room_${roomKey}.png`;
   bgImg.onload = () => {
     bgImg.classList.add("active");
   };
   bgImg.onerror = () => {
     bgImg.classList.remove("active");
   };
-  bgImg.src = path;
+  if (bgImg.getAttribute("src") !== targetSrc) {
+    bgImg.classList.remove("active");
+    bgImg.src = targetSrc;
+  } else if (bgImg.complete && bgImg.naturalWidth > 0) {
+    bgImg.classList.add("active");
+  }
 }
 
 function setPetImage(type = "idle", duration = 0) {
@@ -1707,12 +1750,10 @@ function setPetImage(type = "idle", duration = 0) {
 }
 
 function selectPet(petObj) {
+  normalizeRoomBgMap();
   const curId = state.petId || "mumu";
   state.petNames[curId] = state.petName;
   state.affinities[curId] = Number(state.affinity || 0);
-  if (!state.roomBgMap || typeof state.roomBgMap !== "object") {
-    state.roomBgMap = { mumu: "default", limu: "default" };
-  }
   state.roomBgMap[curId] = state.roomBg || "default";
 
   state.petId = petObj.id;
@@ -1747,7 +1788,7 @@ function selectPet(petObj) {
   resetDeskStatusToNormal();
   checkLimuHourlyGame();
   toast(t("msg.petSwitched"));
-  request("select_pet", { petId: petObj.id });
+  request("select_pet", { petId: petObj.id, roomBg: state.roomBg });
 }
 
 async function inviteFriend(guestId) {
@@ -1779,10 +1820,8 @@ async function dismissVisitor() {
 }
 
 function selectRoom(roomObj) {
+  normalizeRoomBgMap();
   const curId = state.petId || "mumu";
-  if (!state.roomBgMap || typeof state.roomBgMap !== "object") {
-    state.roomBgMap = { mumu: "default", limu: "default" };
-  }
   state.roomBg = roomObj.id;
   state.roomBgMap[curId] = roomObj.id;
   saveLocalState();
@@ -1881,6 +1920,7 @@ function renderRoomSelector() {
 
 function render() {
   try {
+    normalizeRoomBgMap();
     const curAff = Number(state.affinities?.[state.petId] ?? state.affinity ?? 0);
     state.affinity = curAff;
     const days = Number(state.daysCount || 1);
@@ -2171,6 +2211,3 @@ if (document.readyState === "loading") {
 } else {
   initPetGame();
 }
-```[cite: 21]
-
-> **小提醒**：如果你有接後端 PHP 儲存 `state`，記得讓後端也一併保留 `roomBgMap` 欄位，避免後端回傳的 `data.state` 把前端的 `roomBgMap` 蓋掉[cite: 21]。
