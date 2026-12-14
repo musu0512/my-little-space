@@ -55,25 +55,41 @@ body {
   white-space: nowrap;
 }
 
-.brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 11px;
-  background: #dce5d8;
-  color: #71856f;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-  flex-shrink: 0;
-}
-
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   color: var(--muted);
   font-size: 12px;
   flex-wrap: wrap;
+}
+
+.days-pill {
+  background: #edf2e9;
+  border: 1px solid #d5e0cf;
+  border-radius: 30px;
+  padding: 8px 13px;
+  color: #5d7259;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.game-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  background: #e9efe5;
+  border: 1px solid #cbd8c5;
+  color: #4f644c;
+  border-radius: 30px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .coin-pill {
@@ -94,6 +110,13 @@ body {
   padding: 38px 0 26px;
 }
 
+.welcome-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 .eyebrow {
   font-size: 9px;
   letter-spacing: 2px;
@@ -107,11 +130,6 @@ body {
   letter-spacing: -1.2px;
   margin: 0;
   font-weight: 600;
-}
-
-.welcome-row h1 span {
-  color: #c4b9a0;
-  font-size: 22px;
 }
 
 .subheading {
@@ -188,42 +206,219 @@ body {
   flex-shrink: 0;
 }
 
+/* 房間主舞台 */
 .room-scene {
   height: 370px;
   margin-top: 18px;
   border-radius: 14px;
   overflow: hidden;
   position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
   background: linear-gradient(180deg, #e8eee6 0%, #edf0e8 68%, #d8d7c9 68%, #d8d7c9 100%);
+}
+
+.room-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.room-bg-img.active {
+  display: block;
 }
 
 .floor {
   position: absolute;
   bottom: 0;
+  left: 0;
   height: 32%;
   width: 100%;
+  z-index: 1;
   background: repeating-linear-gradient(90deg, #d8d5c8 0, #d8d5c8 2px, #d2cfc2 2px, #d2cfc2 4px);
 }
 
+.room-scene.custom-room .floor {
+  display: none !important;
+}
+
+.room-scene.theme-lavender {
+  background: linear-gradient(180deg, #ece8f1 0%, #f0edf2 68%, #d9d3df 68%, #d9d3df 100%);
+}
+
+.room-scene.theme-peach {
+  background: linear-gradient(180deg, #f2e7df 0%, #f5eee8 68%, #dfd2c6 68%, #dfd2c6 100%);
+}
+
+.room-scene.floor-wood .floor {
+  background: repeating-linear-gradient(90deg, #c9ad8d 0, #c9ad8d 2px, #c2a482 2px, #c2a482 4px);
+}
+
+.room-scene.floor-stone .floor {
+  background: #c9cbc4;
+}
+
+/* 右下角桌子 */
+.room-desk {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  width: 146px;
+  height: 128px;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.room-desk.desk-hidden {
+  display: none;
+}
+
+.room-desk img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+}
+
+.room-desk-fallback {
+  font-size: 86px;
+  line-height: 1;
+  display: none;
+}
+
+.room-desk.fallback .room-desk-fallback {
+  display: block;
+}
+
+/* 桌子互動 GIF 舞台 */
+.desk-gif-stage {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  width: 146px;
+  height: 128px;
+  z-index: 15;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.desk-gif-stage.active {
+  display: flex;
+}
+
+.desk-gif-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+}
+
+/* 主人寵物人物 */
 .pet-wrap {
   position: absolute;
-  bottom: -140px;
   left: 36%;
+  bottom: 18px;
   width: 146px;
   height: auto;
   display: flex;
-  align-items: center;
   flex-direction: column;
+  align-items: center;
+  z-index: 20;
+  cursor: grab;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.pet-wrap.dragging {
+  cursor: grabbing;
+  z-index: 30;
+}
+
+.pet-wrap.hidden-for-desk {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pet-image-wrap {
+  position: relative;
+  width: 146px;
+  height: 128px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  animation: bob 3s ease-in-out infinite;
+  transition: transform 0.2s;
   z-index: 5;
+  touch-action: none;
+}
+
+.pet-wrap.dragging .pet-image-wrap {
+  cursor: grabbing;
+  animation: none;
+}
+
+.pet-image {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.pet-image.loaded {
+  display: block;
+}
+
+.pet-image-wrap .hat {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 29px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.pet-image-wrap.petted {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.pet-image-wrap.sleeping {
+  filter: saturate(0.8);
 }
 
 .pet-shadow {
   position: relative;
-  bottom: 0;
+  margin-top: -10px;
   width: 108px;
   height: 18px;
   border-radius: 50%;
   background: #737e6b22;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.pet-wrap.dragging .pet-shadow {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .pet-name {
@@ -231,20 +426,29 @@ body {
   font-weight: 700;
   margin-top: 6px;
   text-align: center;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .speech-bubble {
   position: absolute;
-  top: -28px;
+  top: -30px;
   left: 50%;
   transform: translateX(-50%);
   background: #fffefa;
-  padding: 7px 11px;
+  padding: 6px 11px;
   border-radius: 12px;
   font-size: 10px;
   box-shadow: 0 4px 15px #0000000c;
   white-space: nowrap;
-  z-index: 6;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 25;
+  pointer-events: none;
 }
 
 .speech-bubble:after {
@@ -258,6 +462,92 @@ body {
   border-color: #fffefa transparent transparent;
 }
 
+/* 訪客寵物 */
+.visitor-wrap {
+  position: absolute;
+  left: 62%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  width: 140px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  z-index: 12;
+  cursor: pointer;
+}
+
+.visitor-wrap.active {
+  display: flex;
+}
+
+.visitor-image-wrap {
+  position: relative;
+  width: 136px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+.visitor-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  -webkit-user-drag: none;
+}
+
+.visitor-shadow {
+  margin-top: -10px;
+  width: 98px;
+  height: 16px;
+  border-radius: 50%;
+  background: #737e6b22;
+}
+
+.visitor-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b6d58;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 132px;
+  white-space: nowrap;
+}
+
+.visitor-badge {
+  font-size: 9px;
+  background: #edf2e9;
+  border: 1px solid #d5e0cf;
+  color: #5d7259;
+  border-radius: 8px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+}
+
+.visitor-bubble {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fffefa;
+  border: 1px solid #e6ece2;
+  color: #4f614d;
+  padding: 5px 9px;
+  border-radius: 10px;
+  font-size: 10px;
+  box-shadow: 0 4px 12px #0000000c;
+  white-space: nowrap;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 14;
+  pointer-events: none;
+}
+
 .room-caption {
   position: absolute;
   bottom: 10px;
@@ -265,6 +555,8 @@ body {
   font-size: 9px;
   color: #8c9083;
   letter-spacing: 1px;
+  z-index: 4;
+  pointer-events: none;
 }
 
 .room-caption span {
@@ -295,6 +587,7 @@ body {
   white-space: nowrap;
 }
 
+/* 右側欄 */
 .side-column {
   display: flex;
   flex-direction: column;
@@ -339,6 +632,38 @@ body {
   margin: 0 0 4px;
 }
 
+.rename-form {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rename-form input {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 8px;
+  border: 1px solid #d5ddd0;
+  border-radius: 8px;
+  background: #fff;
+  color: #343b35;
+  width: 120px;
+  max-width: 100%;
+}
+
+.rename-form button {
+  border: 1px solid #dce4d8;
+  background: #edf2e9;
+  color: #61755e;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .stat-list {
   display: flex;
   flex-direction: column;
@@ -381,10 +706,35 @@ body {
   background: #e2d3a6;
 }
 
+.affinity-meter i {
+  background: #e3a6b4;
+}
+
 .stat-row b {
   font-size: 10px;
   color: #8c9489;
   text-align: right;
+}
+
+.affinity-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 10px;
+  color: #8c9489;
+  flex-wrap: wrap;
+}
+
+.affinity-rank {
+  color: #8b5d69;
+  background: #faeff2;
+  border: 1px solid #ecd6dc;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .interaction-grid {
@@ -404,6 +754,7 @@ body {
   font-size: 10px;
   cursor: pointer;
   min-width: 0;
+  touch-action: manipulation;
 }
 
 .action-button span {
@@ -423,11 +774,115 @@ body {
   color: #61755e;
 }
 
+/* 寵物清單 / 邀請 / 布景卡片 */
+.pet-selector-card {
+  display: block;
+  padding: 20px 22px;
+  width: 100%;
+}
+
+.pet-selector-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  width: 100%;
+}
+
+.pet-pick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #e6e8e0;
+  background: #fffefa;
+  color: #2f3630;
+  border-radius: 13px;
+  padding: 11px 13px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  min-width: 0;
+  width: 100%;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pet-pick-btn:hover {
+  border-color: #c8d4c2;
+  background: #f8faf6;
+}
+
+.pet-pick-btn.active {
+  background: #e8efe4;
+  border-color: #b7c8ae;
+  color: #2f3630;
+  font-weight: 600;
+}
+
+.pet-pick-btn span.tag {
+  font-size: 11px;
+  color: #778874;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.invite-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.invite-btn {
+  flex: 1 1 130px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid #dce5d8;
+  background: #f3f7f0;
+  color: #3f523c;
+  border-radius: 13px;
+  padding: 12px 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.invite-btn:hover {
+  background: #e8efe4;
+  border-color: #b7c8ae;
+}
+
+.invite-btn.visiting {
+  background: #e8efe4;
+  border-color: #a4ba99;
+}
+
+.invite-leave-btn {
+  border: 1px solid #e6dcd8;
+  background: #fdf7f5;
+  color: #8a5a50;
+  border-radius: 13px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .tiny-sparkle {
   color: #c2ad83;
   font-size: 19px;
 }
 
+/* 下方商店與佈置 */
 .bottom-section {
   padding: 42px 0 32px;
 }
@@ -541,6 +996,138 @@ footer {
   letter-spacing: 1px;
 }
 
+/* Limu 互動小遊戲彈窗 */
+.guess-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(36, 42, 37, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.guess-modal-backdrop.show {
+  display: flex;
+}
+
+.guess-window {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  background: #fffefa;
+  color: #222622;
+  border: 3px solid #222622;
+  border-radius: 26px 30px 24px 28px;
+  box-shadow: 6px 8px 0 #222622;
+  padding: 18px 22px 24px;
+}
+
+.guess-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  min-height: 36px;
+}
+
+.guess-title {
+  flex: 1;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding-left: 28px;
+}
+
+.guess-close-btn {
+  width: 32px;
+  height: 32px;
+  border: 2.5px solid #222622;
+  border-radius: 10px;
+  background: #fffefa;
+  color: #222622;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.guess-close-btn:hover {
+  background: #f1efe6;
+}
+
+.guess-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.guess-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.guess-box-btn {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 2.5px solid #222622;
+  border-radius: 22px 25px 20px 24px;
+  background: #f9f8f2;
+  padding: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.guess-box-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.guess-box-label {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255, 254, 250, 0.88);
+  border: 1.5px solid #222622;
+  border-radius: 8px;
+  padding: 1px 7px;
+  pointer-events: none;
+}
+
+.guess-replay-btn {
+  margin: 18px auto 0;
+  display: none;
+  border: 2px solid #222622;
+  background: #e9efe5;
+  color: #222622;
+  border-radius: 12px;
+  padding: 7px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guess-replay-btn.show {
+  display: block;
+}
+
 .toast {
   position: fixed;
   bottom: 25px;
@@ -573,68 +1160,17 @@ footer {
   }
 }
 
-.room-scene.theme-lavender {
-  background: linear-gradient(180deg, #ece8f1 0%, #f0edf2 68%, #d9d3df 68%, #d9d3df 100%);
-}
-
-.room-scene.theme-peach {
-  background: linear-gradient(180deg, #f2e7df 0%, #f5eee8 68%, #dfd2c6 68%, #dfd2c6 100%);
-}
-
-.room-scene.floor-wood .floor {
-  background: repeating-linear-gradient(90deg, #c9ad8d 0, #c9ad8d 2px, #c2a482 2px, #c2a482 4px);
-}
-
-.room-scene.floor-stone .floor {
-  background: #c9cbc4;
-}
-
-.pet-image-wrap {
-  position: relative;
-  width: 146px;
-  height: 128px;
-  display: grid;
-  place-items: center;
-  cursor: grab;
-  animation: bob 3s ease-in-out infinite;
-  transition: transform 0.2s;
-  z-index: 5;
-}
-
-.pet-image {
-  display: none;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  position: relative;
-  z-index: 2;
-}
-
-.pet-image.loaded {
-  display: block;
-}
-
-.pet-image-wrap .hat {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 29px;
-  z-index: 6;
-  pointer-events: none;
-}
-
-.pet-image-wrap.petted {
-  transform: scale(1.08) rotate(-4deg);
-}
-
-.pet-image-wrap.sleeping {
-  filter: saturate(0.8);
-}
-
+/* 平板版面 */
 @media (max-width: 850px) {
   .app-shell {
     padding: 0 22px;
+  }
+  .topbar {
+    height: auto;
+    min-height: 68px;
+    padding: 12px 0;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .dashboard {
     grid-template-columns: 1fr;
@@ -644,6 +1180,9 @@ footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
+  .pet-selector-card {
+    padding: 16px;
+  }
   .room-scene {
     height: 340px;
   }
@@ -652,6 +1191,7 @@ footer {
   }
 }
 
+/* 手機版面 */
 @media (max-width: 560px) {
   .app-shell {
     padding: 0 12px;
@@ -671,6 +1211,13 @@ footer {
   .date-label {
     display: none;
   }
+  .days-pill,
+  .coin-pill,
+  .game-link-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+    border-radius: 20px;
+  }
   .welcome-row {
     padding: 24px 0 18px;
     align-items: flex-start;
@@ -680,21 +1227,80 @@ footer {
   .welcome-row h1 {
     font-size: 23px;
   }
+  .welcome-actions {
+    width: 100%;
+  }
   .quiet-button {
     padding: 8px 13px;
   }
   .room-panel,
   .pet-card,
-  .quick-card {
+  .quick-card,
+  .pet-selector-card {
     padding: 15px;
   }
   .room-scene {
     height: 290px;
   }
+  .pet-wrap {
+    width: 112px;
+    bottom: 14px;
+  }
+  .pet-image-wrap {
+    width: 112px;
+    height: 102px;
+  }
+  .pet-image-wrap .hat {
+    font-size: 22px;
+  }
+  .pet-shadow {
+    width: 86px;
+    height: 14px;
+    margin-top: -8px;
+  }
+  .speech-bubble {
+    top: -26px;
+    font-size: 9px;
+    padding: 5px 8px;
+    max-width: 145px;
+  }
+  .room-desk,
+  .desk-gif-stage {
+    right: 10px;
+    bottom: 18px;
+    width: 110px;
+    height: 100px;
+  }
+  .visitor-wrap {
+    width: 102px;
+    bottom: 18px;
+  }
+  .visitor-image-wrap {
+    width: 102px;
+    height: 90px;
+  }
+  .visitor-shadow {
+    width: 78px;
+    height: 13px;
+  }
+  .visitor-bubble {
+    top: -24px;
+    font-size: 9px;
+    padding: 4px 7px;
+    max-width: 135px;
+  }
   .side-column {
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+  .pet-selector-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rename-form input {
+    width: 100%;
+    flex: 1 1 110px;
   }
   .interaction-grid {
     gap: 6px;
@@ -712,12 +1318,14 @@ footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  .pet-image-wrap {
-    width: 112px;
-    height: 102px;
+  .guess-window {
+    padding: 16px;
   }
-  .pet-image-wrap .hat {
-    font-size: 22px;
+  .guess-title {
+    font-size: 16px;
+  }
+  .guess-boxes {
+    gap: 12px;
   }
   footer {
     gap: 8px;
