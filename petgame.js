@@ -422,12 +422,12 @@ const I18N = {
       "邀請好友來房間": "お友達を部屋に招待",
       "房間布景": "部屋の背景",
       "物品與佈置": "アイテム＆模様替え",
-      "點擊購買或切換": "タップで購入・切り替え",
-      "房間色調": "部屋の色調",
-      "配件": "アクセサリー",
-      "食物": "おやつ",
-      "猜猜看": "どっちかな？",
-      "再玩一次": "もう一度"
+      "點擊購買・切り替え": "タップで購入・切り替え",
+      "部屋の色調": "部屋の色調",
+      "アクセサリー": "アクセサリー",
+      "おやつ": "おやつ",
+      "どっちかな？": "どっちかな？",
+      "もう一度": "もう一度"
     }
   }
 };
@@ -667,6 +667,7 @@ function getDefaultState() {
     petNames: { mumu: "Mumu", limu: "Limu" },
     visitorId: "",
     roomBg: "default",
+    roomBgMap: { mumu: "default", limu: "default" },
     theme: "",
     floor: "",
     rug: "",
@@ -704,6 +705,13 @@ if (!state.affinities || typeof state.affinities !== "object") {
 if (!Array.isArray(state.owned)) state.owned = ["mumu", "limu"];
 if (!state.daysCount) state.daysCount = 1;
 if (!state.roomBg) state.roomBg = "default";
+if (!state.roomBgMap || typeof state.roomBgMap !== "object") {
+  state.roomBgMap = { mumu: state.roomBg || "default", limu: "default" };
+} else {
+  if (!state.roomBgMap.mumu) state.roomBgMap.mumu = state.roomBg || "default";
+  if (!state.roomBgMap.limu) state.roomBgMap.limu = "default";
+}
+state.roomBg = state.roomBgMap[state.petId || "mumu"] || state.roomBg || "default";
 if (!state.lastLimuGameAt) state.lastLimuGameAt = 0;
 if (!state.visitorId) state.visitorId = "";
 
@@ -779,10 +787,13 @@ function handleLocalAction(action, extra = {}) {
       const targetId = String(extra.petId || "");
       const preset = petList.find(p => p.id === targetId);
       if (!preset) return { ok: false, message: t("msg.petNotFound") };
+      const prevId = state.petId || "mumu";
+      state.roomBgMap[prevId] = state.roomBg || "default";
       if (!state.owned.includes(targetId)) state.owned.push(targetId);
       state.petId = targetId;
       state.petName = state.petNames[targetId] || preset.name;
       state.affinity = state.affinities[targetId] || 0;
+      state.roomBg = state.roomBgMap[targetId] || "default";
       if (state.visitorId === targetId) state.visitorId = "";
       message = t("msg.petSwitched");
       break;
@@ -817,7 +828,9 @@ function handleLocalAction(action, extra = {}) {
     case "select_room": {
       const targetRoom = String(extra.roomBg || "");
       if (!roomList.some(r => r.id === targetRoom)) return { ok: false, message: t("msg.roomNotFound") };
+      const curId = state.petId || "mumu";
       state.roomBg = targetRoom;
+      state.roomBgMap[curId] = targetRoom;
       message = t("msg.roomSwitched");
       break;
     }
@@ -1697,13 +1710,19 @@ function selectPet(petObj) {
   const curId = state.petId || "mumu";
   state.petNames[curId] = state.petName;
   state.affinities[curId] = Number(state.affinity || 0);
+  if (!state.roomBgMap || typeof state.roomBgMap !== "object") {
+    state.roomBgMap = { mumu: "default", limu: "default" };
+  }
+  state.roomBgMap[curId] = state.roomBg || "default";
 
   state.petId = petObj.id;
   state.petName = state.petNames[petObj.id] || petObj.name;
   state.affinity = Number(state.affinities[petObj.id] ?? 0);
+  state.roomBg = state.roomBgMap[petObj.id] || "default";
   if (!Array.isArray(state.owned)) state.owned = [];
   if (!state.owned.includes(petObj.id)) state.owned.push(petObj.id);
   if (state.visitorId === petObj.id) state.visitorId = "";
+  saveLocalState();
 
   clearTimeout(deskReplaceTimer);
   clearTimeout(mutualInteractTimer);
@@ -1760,7 +1779,13 @@ async function dismissVisitor() {
 }
 
 function selectRoom(roomObj) {
+  const curId = state.petId || "mumu";
+  if (!state.roomBgMap || typeof state.roomBgMap !== "object") {
+    state.roomBgMap = { mumu: "default", limu: "default" };
+  }
   state.roomBg = roomObj.id;
+  state.roomBgMap[curId] = roomObj.id;
+  saveLocalState();
   render();
   toast(t("msg.roomSwitched"));
   request("select_room", { roomBg: roomObj.id });
@@ -2146,3 +2171,6 @@ if (document.readyState === "loading") {
 } else {
   initPetGame();
 }
+```[cite: 21]
+
+> **小提醒**：如果你有接後端 PHP 儲存 `state`，記得讓後端也一併保留 `roomBgMap` 欄位，避免後端回傳的 `data.state` 把前端的 `roomBgMap` 蓋掉[cite: 21]。
