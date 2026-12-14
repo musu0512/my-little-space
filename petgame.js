@@ -945,7 +945,7 @@ function getAffinityRank(score) {
 }
 
 let petPosPercent = 36;
-let petBottomPx = -164;
+let petBottomPx = 18;
 let petTargetPercent = 65;
 let petFacing = "right";
 let isMoving = false;
@@ -960,7 +960,7 @@ let dragMovedDistance = 0;
 let dragStartX = 0;
 let dragStartY = 0;
 let dragOriginLeftPx = 0;
-let dragOriginBottomPx = -164;
+let dragOriginBottomPx = 18;
 let suppressNextPetClickUntil = 0;
 
 let walkPauseTimer = null;
@@ -1266,7 +1266,7 @@ function updatePetPointerMove(clientX, clientY) {
 
   const minX = 8;
   const maxX = Math.max(minX + 10, sceneRect.width - wrapWidth - 8);
-  const minY = -200;
+  const minY = 8;
   const maxY = Math.max(minY + 10, sceneRect.height - wrapHeight - 12);
 
   const nextLeftPx = Math.min(maxX, Math.max(minX, dragOriginLeftPx + dx));
@@ -2146,3 +2146,4 @@ if (document.readyState === "loading") {
 } else {
   initPetGame();
 }
+```[cite: 23]
