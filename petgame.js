@@ -3,6 +3,7 @@
 const STORAGE_KEY_1 = "my_little_space_pet_state_v1";
 const LANG_STORAGE_KEY = "my_little_space_lang_v1";
 const AUTO_TIME_ROOM_STORAGE_KEY = "my_little_space_auto_time_room_v1";
+const PLUSH_BUFF_DURATION_SEC = 3600; // 1 小時
 
 const I18N = {
   "zh-TW": {
@@ -23,26 +24,10 @@ const I18N = {
     timeSyncOff: "跟隨時間：關",
     timeSyncSwitchedRoom: "已依目前時間切換為{room}",
     timeDialogue: {
-      morning: [
-        "早安，窗外剛亮起來。",
-        "晨光落在窗台上了。",
-        "新的一天，先伸個懶腰。"
-      ],
-      afternoon: [
-        "午後陽光挺暖的。",
-        "窗外的雲走得很慢。",
-        "待在這裡剛剛好。"
-      ],
-      evening: [
-        "天色暗下來了。",
-        "傍晚的風安安靜靜的。",
-        "差不多該把燈打開了。"
-      ],
-      night: [
-        "窗外有星星了。",
-        "夜裡很安靜，慢慢來。",
-        "晚安，想靠著窗邊發呆。"
-      ]
+      morning: ["早安，窗外剛亮起來。", "晨光落在窗台上了。", "新的一天，先伸個懶腰。"],
+      afternoon: ["午後陽光挺暖的。", "窗外的雲走得很慢。", "待在這裡剛剛好。"],
+      evening: ["天色暗下來了。", "傍晚的風安安靜靜的。", "差不多該把燈打開了。"],
+      night: ["窗外有星星了。", "夜裡很安靜，慢慢來。", "晚安，想靠著窗邊發呆。"]
     },
     catalog: {
       lavender: { name: "淡紫牆面", desc: "牆色切換" },
@@ -58,18 +43,8 @@ const I18N = {
       milk: { name: "牛奶", desc: "體力 +20" },
       cookie: { name: "餅乾", desc: "飽食 +30" }
     },
-    ranks: {
-      soulmate: "靈魂夥伴",
-      bestie: "摯友",
-      close: "默契",
-      familiar: "熟絡",
-      new: "初識"
-    },
-    mood: {
-      good: "良好",
-      normal: "正常",
-      low: "偏低"
-    },
+    ranks: { soulmate: "靈魂夥伴", bestie: "摯友", close: "默契", familiar: "熟絡", new: "初識" },
+    mood: { good: "良好", normal: "正常", low: "偏低" },
     status: {
       walking: "散步中",
       needCare: "需要照顧",
@@ -84,6 +59,8 @@ const I18N = {
       eating: "進食中",
       drinking: "已喝水",
       sleeping: "休息中",
+      drowsy: "打瞌睡中…",
+      hungry: "肚子餓了…",
       deskInUse: "桌子使用中",
       limuGameBubble: "點我玩小遊戲！",
       limuGameRoom: "Limu 準備了小遊戲（點擊人物開始）",
@@ -99,7 +76,7 @@ const I18N = {
       inviteAction: "邀請 ✦",
       dismissBtn: "請回家",
       guessTitle: "猜猜看",
-      guessWin: "猜對了！",
+      guessWin: "猜對了！獲得玩偶",
       guessLose: "麵包烤焦了！"
     },
     msg: {
@@ -124,8 +101,9 @@ const I18N = {
       dailyClaimed: "今日已領取",
       dailyReward: "獲得 30 金幣與好感度 +6",
       limuStart: "Limu 想玩小遊戲！",
-      limuWin: "猜對了！獲得 {reward} 金幣與好感度 +8",
+      limuWin: "猜對了！獲得玩偶、{reward} 金幣與好感度 +8（1 小時內全員換玩偶造型）",
       limuLose: "猜錯了，下次再試一次！（好感度 +2）",
+      plushExpired: "玩偶造型時間已結束",
       invalidItem: "無效的物品",
       applied: "已套用",
       usedItem: "已使用（好感度提升）",
@@ -156,10 +134,6 @@ const I18N = {
       "佈置": "佈置",
       "狀態": "狀態",
       "改名": "改名",
-      "🍓 飽食": "🍓 飽食",
-      "♡ 心情": "♡ 心情",
-      "☼ 體力": "☼ 體力",
-      "💞 好感度": "💞 好感度",
       "寵物清單": "寵物清單",
       "邀請好友來房間": "邀請好友來房間",
       "房間布景": "房間布景",
@@ -190,26 +164,10 @@ const I18N = {
     timeSyncOff: "Time Sync: OFF",
     timeSyncSwitchedRoom: "Switched to {room} for current time",
     timeDialogue: {
-      morning: [
-        "Morning—light is creeping in.",
-        "Sunbeams on the windowsill.",
-        "A slow stretch to start the day."
-      ],
-      afternoon: [
-        "Nice warm afternoon light.",
-        "Clouds are drifting slowly.",
-        "Feels just right in here."
-      ],
-      evening: [
-        "Sky is turning soft dusk.",
-        "Evening breeze is quiet.",
-        "Time for a cozy lamp."
-      ],
-      night: [
-        "Stars are out past the glass.",
-        "Quiet night, take it easy.",
-        "Goodnight by the window."
-      ]
+      morning: ["Morning—light is creeping in.", "Sunbeams on the windowsill.", "A slow stretch to start the day."],
+      afternoon: ["Nice warm afternoon light.", "Clouds are drifting slowly.", "Feels just right in here."],
+      evening: ["Sky is turning soft dusk.", "Evening breeze is quiet.", "Time for a cozy lamp."],
+      night: ["Stars are out past the glass.", "Quiet night, take it easy.", "Goodnight by the window."]
     },
     catalog: {
       lavender: { name: "Lavender Wall", desc: "Wall color" },
@@ -225,18 +183,8 @@ const I18N = {
       milk: { name: "Warm Milk", desc: "Energy +20" },
       cookie: { name: "Butter Cookie", desc: "Hunger +30" }
     },
-    ranks: {
-      soulmate: "Soulmate",
-      bestie: "Bestie",
-      close: "Close Pal",
-      familiar: "Friendly",
-      new: "New Friend"
-    },
-    mood: {
-      good: "Great",
-      normal: "Normal",
-      low: "Low"
-    },
+    ranks: { soulmate: "Soulmate", bestie: "Bestie", close: "Close Pal", familiar: "Friendly", new: "New Friend" },
+    mood: { good: "Great", normal: "Normal", low: "Low" },
     status: {
       walking: "Strolling",
       needCare: "Needs care",
@@ -251,6 +199,8 @@ const I18N = {
       eating: "Eating...",
       drinking: "Hydrated!",
       sleeping: "Resting...",
+      drowsy: "Dozing off…",
+      hungry: "Hungry…",
       deskInUse: "Using the desk",
       limuGameBubble: "Tap me to play!",
       limuGameRoom: "Limu has a mini-game ready (tap Limu to start)",
@@ -266,7 +216,7 @@ const I18N = {
       inviteAction: "Invite ✦",
       dismissBtn: "Send Home",
       guessTitle: "Guess the Box",
-      guessWin: "You guessed right!",
+      guessWin: "You won a plush!",
       guessLose: "Wrong box!"
     },
     msg: {
@@ -291,8 +241,9 @@ const I18N = {
       dailyClaimed: "Already claimed today",
       dailyReward: "Got 30 coins & Affinity +6",
       limuStart: "Limu wants to play!",
-      limuWin: "Correct! Got {reward} coins & Affinity +8",
+      limuWin: "Won a plush, {reward} coins & Affinity +8 (Plush mode for 1h)",
       limuLose: "Missed! Try again next time (Affinity +2)",
+      plushExpired: "Plush mode ended",
       invalidItem: "Invalid item",
       applied: "Applied",
       usedItem: "Used! (Affinity up)",
@@ -323,10 +274,6 @@ const I18N = {
       "佈置": "Decor",
       "狀態": "Status",
       "改名": "Rename",
-      "🍓 飽食": "🍓 Hunger",
-      "♡ 心情": "♡ Mood",
-      "☼ 體力": "☼ Energy",
-      "💞 好感度": "💞 Affinity",
       "寵物清單": "Pet List",
       "邀請好友來房間": "Invite a Friend",
       "房間布景": "Room Scene",
@@ -357,26 +304,10 @@ const I18N = {
     timeSyncOff: "時間連動：OFF",
     timeSyncSwitchedRoom: "現在の時間に合わせて{room}に切り替えました",
     timeDialogue: {
-      morning: [
-        "おはよう、窓の外が明るくなったよ。",
-        "窓辺に朝日が差してる。",
-        "まずはゆっくり伸びをしよう。"
-      ],
-      afternoon: [
-        "午後の日差しがあたたかいね。",
-        "雲がゆっくり流れてる。",
-        "ここが一番落ち着く。"
-      ],
-      evening: [
-        "空が夕暮れ色に染まってきた。",
-        "夕方の風が静かだね。",
-        "そろそろ明かりをつけようか。"
-      ],
-      night: [
-        "窓の向こうに星が出てるよ。",
-        "夜は静かでいいね。",
-        "おやすみ、窓辺でぼーっとしよう。"
-      ]
+      morning: ["おはよう、窓の外が明るくなったよ。", "窓辺に朝日が差してる。", "まずはゆっくり伸びをしよう。"],
+      afternoon: ["午後の日差しがあたたかいね。", "雲がゆっくり流れてる。", "ここが一番落ち着く。"],
+      evening: ["空が夕暮れ色に染まってきた。", "夕方の風が静かだね。", "そろそろ明かりをつけようか。"],
+      night: ["窓の向こうに星が出てるよ。", "夜は静かでいいね。", "おやすみ、窓辺でぼーっとしよう。"]
     },
     catalog: {
       lavender: { name: "ラベンダー壁", desc: "壁紙変更" },
@@ -392,18 +323,8 @@ const I18N = {
       milk: { name: "ホットミルク", desc: "体力 +20" },
       cookie: { name: "クッキー", desc: "満腹 +30" }
     },
-    ranks: {
-      soulmate: "ソウルメイト",
-      bestie: "親友",
-      close: "仲良し",
-      familiar: "顔なじみ",
-      new: "はじめまして"
-    },
-    mood: {
-      good: "ごきげん",
-      normal: "ふつう",
-      low: "しょんぼり"
-    },
+    ranks: { soulmate: "ソウルメイト", bestie: "親友", close: "仲良し", familiar: "顔なじみ", new: "はじめまして" },
+    mood: { good: "ごきげん", normal: "ふつう", low: "しょんぼり" },
     status: {
       walking: "おさんぽ中",
       needCare: "お世話が必要",
@@ -418,6 +339,8 @@ const I18N = {
       eating: "もぐもぐ中",
       drinking: "お水ゴクゴク",
       sleeping: "おやすみ中",
+      drowsy: "うとうと中…",
+      hungry: "おなかすいた…",
       deskInUse: "デスク使用中",
       limuGameBubble: "タップしてゲーム！",
       limuGameRoom: "Limu のミニゲーム準備完了（タップで開始）",
@@ -433,7 +356,7 @@ const I18N = {
       inviteAction: "招待 ✦",
       dismissBtn: "お見送り",
       guessTitle: "どっちかな？",
-      guessWin: "あたり！",
+      guessWin: "あたり！ぬいぐるみ獲得",
       guessLose: "パンこげこげになっちゃった"
     },
     msg: {
@@ -458,8 +381,9 @@ const I18N = {
       dailyClaimed: "本日は受取済みです",
       dailyReward: "30コインと好感度 +6 を獲得",
       limuStart: "Limu がミニゲームで遊びたがっています！",
-      limuWin: "あたり！{reward} コインと好感度 +8 を獲得",
+      limuWin: "あたり！ぬいぐるみ・{reward}コイン・好感度 +8（1時間全員ぬいぐるみ姿）",
       limuLose: "はずれ！また挑戦してね（好感度 +2）",
+      plushExpired: "ぬいぐるみ姿の時間が終了しました",
       invalidItem: "無効なアイテムです",
       applied: "適用しました",
       usedItem: "使用しました（好感度アップ）",
@@ -490,10 +414,6 @@ const I18N = {
       "佈置": "模様替え",
       "狀態": "ステータス",
       "改名": "名前変更",
-      "🍓 飽食": "🍓 満腹",
-      "♡ 心情": "♡ ごきげん",
-      "☼ 體力": "☼ 体力",
-      "💞 好感度": "💞 好感度",
       "ペット一覧": "ペット一覧",
       "お友達を部屋に招待": "お友達を部屋に招待",
       "部屋の背景": "部屋の背景",
@@ -532,6 +452,7 @@ let autoTimeRoomEnabled = getInitialAutoTimeRoom();
 let lastTimePeriod = "";
 let timeDialogueTimer = null;
 let lastTimeDialogueAt = 0;
+let plushWasActive = false;
 const originalDomTexts = new WeakMap();
 
 function t(path, vars = {}) {
@@ -539,14 +460,10 @@ function t(path, vars = {}) {
   const fallbackDict = I18N["zh-TW"];
   const parts = path.split(".");
   let val = dict;
-  for (const p of parts) {
-    val = val && val[p];
-  }
+  for (const p of parts) val = val && val[p];
   if (val === undefined) {
     val = fallbackDict;
-    for (const p of parts) {
-      val = val && val[p];
-    }
+    for (const p of parts) val = val && val[p];
   }
   if (typeof val !== "string") return val ?? path;
   return val.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
@@ -554,15 +471,9 @@ function t(path, vars = {}) {
 
 function getTimeContext(date = new Date()) {
   const hour = date.getHours();
-  if (hour >= 6 && hour < 11) {
-    return { period: "morning", room: "day", label: "06:00–10:59" };
-  }
-  if (hour >= 11 && hour < 17) {
-    return { period: "afternoon", room: "day", label: "11:00–16:59" };
-  }
-  if (hour >= 17 && hour < 20) {
-    return { period: "evening", room: "night", label: "17:00–19:59" };
-  }
+  if (hour >= 6 && hour < 11) return { period: "morning", room: "day", label: "06:00–10:59" };
+  if (hour >= 11 && hour < 17) return { period: "afternoon", room: "day", label: "11:00–16:59" };
+  if (hour >= 17 && hour < 20) return { period: "evening", room: "night", label: "17:00–19:59" };
   return { period: "night", room: "night", label: "20:00–05:59" };
 }
 
@@ -572,11 +483,9 @@ function formatDateLabel() {
   const d = new Date();
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  if (currentLang === "en") {
-    el.textContent = `${monthsEn[d.getMonth()]} ${d.getDate()} · ${days[d.getDay()]}`;
-  } else {
-    el.textContent = `${d.getMonth() + 1}月${d.getDate()}日 · ${days[d.getDay()]}`;
-  }
+  el.textContent = currentLang === "en"
+    ? `${monthsEn[d.getMonth()]} ${d.getDate()} · ${days[d.getDay()]}`
+    : `${d.getMonth() + 1}月${d.getDate()}日 · ${days[d.getDay()]}`;
 }
 
 function applyStaticDomTranslations() {
@@ -604,9 +513,8 @@ function applyStaticDomTranslations() {
   if (dict.dom) {
     Object.entries(dict.dom).forEach(([selector, text]) => {
       document.querySelectorAll(selector).forEach(el => {
-        if (el.children.length === 0) {
-          el.textContent = text;
-        } else {
+        if (el.children.length === 0) el.textContent = text;
+        else {
           const textNode = Array.from(el.childNodes).find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
           if (textNode) textNode.textContent = text;
         }
@@ -631,16 +539,13 @@ function applyStaticDomTranslations() {
     const raw = node.textContent;
     const trimmed = raw.trim();
     if (!trimmed) continue;
-
     let baseZh = originalDomTexts.get(node);
     if (!baseZh) {
       if (zhMap[trimmed]) baseZh = trimmed;
       else if (reverseToZh[trimmed]) baseZh = reverseToZh[trimmed];
       if (baseZh) originalDomTexts.set(node, baseZh);
     }
-    if (baseZh && zhMap[baseZh]) {
-      node.textContent = raw.replace(trimmed, zhMap[baseZh]);
-    }
+    if (baseZh && zhMap[baseZh]) node.textContent = raw.replace(trimmed, zhMap[baseZh]);
   }
 
   const nameInput = document.querySelector('input[name="pet_name"]');
@@ -661,10 +566,7 @@ function applyStaticDomTranslations() {
 function setLanguage(lang) {
   if (!I18N[lang]) return;
   currentLang = lang;
-  try {
-    localStorage.setItem(LANG_STORAGE_KEY, lang);
-  } catch (e) {}
-
+  try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) {}
   applyStaticDomTranslations();
   render();
   const activeTabBtn = document.querySelector(".tab.active");
@@ -674,12 +576,9 @@ function setLanguage(lang) {
 function mountLanguageSwitcher() {
   const existingBtns = document.querySelectorAll("[data-set-lang]");
   if (existingBtns.length > 0) {
-    existingBtns.forEach(btn => {
-      btn.addEventListener("click", () => setLanguage(btn.dataset.setLang));
-    });
+    existingBtns.forEach(btn => btn.addEventListener("click", () => setLanguage(btn.dataset.setLang)));
     return;
   }
-
   if (document.getElementById("langSwitcherBar")) return;
 
   const bar = document.createElement("div");
@@ -687,55 +586,30 @@ function mountLanguageSwitcher() {
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", "Language Switcher");
   bar.style.cssText = [
-    "display:inline-flex",
-    "align-items:center",
-    "gap:2px",
-    "padding:3px",
-    "border-radius:999px",
-    "background:#fffefa",
-    "border:1px solid #d5e0cf",
-    "flex-shrink:0"
+    "display:inline-flex", "align-items:center", "gap:2px", "padding:3px",
+    "border-radius:999px", "background:#fffefa", "border:1px solid #d5e0cf", "flex-shrink:0"
   ].join(";");
 
-  const langs = [
+  [
     { code: "zh-TW", label: "繁中" },
     { code: "en", label: "EN" },
     { code: "ja", label: "日本語" }
-  ];
-
-  langs.forEach(item => {
+  ].forEach(item => {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.setLang = item.code;
     b.textContent = item.label;
     b.style.cssText = [
-      "border:none",
-      "border-radius:999px",
-      "padding:4px 9px",
-      "font-family:inherit",
-      "font-size:11px",
-      "font-weight:700",
-      "cursor:pointer",
-      "line-height:1.2",
-      "transition:background 0.15s ease,color 0.15s ease",
-      item.code === currentLang
-        ? "background:#61755e;color:#fffefa;"
-        : "background:transparent;color:#5d7259;"
+      "border:none", "border-radius:999px", "padding:4px 9px", "font-family:inherit",
+      "font-size:11px", "font-weight:700", "cursor:pointer", "line-height:1.2",
+      item.code === currentLang ? "background:#61755e;color:#fffefa;" : "background:transparent;color:#5d7259;"
     ].join(";");
     b.addEventListener("click", () => setLanguage(item.code));
     bar.appendChild(b);
   });
 
   const topbarRight = document.querySelector(".topbar-right");
-  if (topbarRight) {
-    topbarRight.insertBefore(bar, topbarRight.firstChild);
-  } else {
-    bar.style.position = "fixed";
-    bar.style.top = "10px";
-    bar.style.right = "12px";
-    bar.style.zIndex = "80";
-    document.body.appendChild(bar);
-  }
+  if (topbarRight) topbarRight.insertBefore(bar, topbarRight.firstChild);
 }
 
 const DEFAULT_IMAGES = {
@@ -743,15 +617,13 @@ const DEFAULT_IMAGES = {
   happy: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="110" rx="58" ry="52" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="65" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="65" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><path d="M73 105 Q80 96 87 105" fill="none" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M113 105 Q120 96 127 105" fill="none" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><ellipse cx="66" cy="116" rx="9" ry="6" fill="#e6a89c"/><ellipse cx="134" cy="116" rx="9" ry="6" fill="#e6a89c"/><path d="M92 114 Q100 126 108 114 Z" fill="#e6a89c" stroke="#343b35" stroke-width="3"/><text x="148" y="65" font-size="22" fill="#d48c84">♥</text></svg>`),
   eat: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="115" rx="60" ry="50" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="72" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="72" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="80" cy="108" r="5" fill="#343b35"/><circle cx="120" cy="108" r="5" fill="#343b35"/><circle cx="100" cy="122" r="8" fill="#e6a89c" stroke="#343b35" stroke-width="3"/><circle cx="100" cy="142" r="12" fill="#e06d6d"/><path d="M95 130 L100 125 L105 130" fill="none" stroke="#71856f" stroke-width="3"/></svg>`),
   drink: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="115" rx="60" ry="50" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="72" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="72" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="80" cy="108" r="5" fill="#343b35"/><circle cx="120" cy="108" r="5" fill="#343b35"/><circle cx="100" cy="122" r="7" fill="#e6a89c" stroke="#343b35" stroke-width="3"/><path d="M145 92 Q155 104 145 112 Q135 104 145 92 Z" fill="#8ec5e8" stroke="#343b35" stroke-width="2.5"/></svg>`),
-  sleep: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="122" rx="62" ry="46" fill="#f3f2ea" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="82" r="16" fill="#f3f2ea" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="82" r="16" fill="#f3f2ea" stroke="#343b35" stroke-width="4"/><path d="M73 116 L87 116" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M113 116 L127 116" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M95 126 Q100 130 105 126" fill="none" stroke="#343b35" stroke-width="3" stroke-linecap="round"/><text x="142" y="75" font-size="18" fill="#71856f" font-weight="bold">zZ</text></svg>`)
+  sleep: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="122" rx="62" ry="46" fill="#f3f2ea" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="82" r="16" fill="#f3f2ea" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="82" r="16" fill="#f3f2ea" stroke="#343b35" stroke-width="4"/><path d="M73 116 L87 116" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M113 116 L127 116" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M95 126 Q100 130 105 126" fill="none" stroke="#343b35" stroke-width="3" stroke-linecap="round"/><text x="142" y="75" font-size="18" fill="#71856f" font-weight="bold">zZ</text></svg>`),
+  hungry: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="118" rx="58" ry="50" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="74" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="74" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="80" cy="110" r="5" fill="#343b35"/><circle cx="120" cy="110" r="5" fill="#343b35"/><path d="M92 128 Q100 120 108 128" fill="none" stroke="#343b35" stroke-width="3.5" stroke-linecap="round"/><text x="145" y="70" font-size="18" fill="#b47b6a">?</text></svg>`)
 };
 
 function getTodayStr() {
   const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function getDefaultState() {
@@ -778,20 +650,17 @@ function getDefaultState() {
     hat: "",
     owned: ["mumu", "limu"],
     lastDaily: "",
-    lastLimuGameAt: 0
+    lastLimuGameAt: 0,
+    plushCount: 0,
+    plushBuffUntil: 0
   };
 }
 
 function loadInitialState() {
   let localSaved = null;
-  try {
-    localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY_1) || "null");
-  } catch (e) {}
-
+  try { localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY_1) || "null"); } catch (e) {}
   const merged = getDefaultState();
-  if (localSaved && typeof localSaved === "object") {
-    Object.assign(merged, localSaved);
-  }
+  if (localSaved && typeof localSaved === "object") Object.assign(merged, localSaved);
   if (window.GAME_STATE && typeof window.GAME_STATE === "object") {
     const serverRoomBgMap = window.GAME_STATE.roomBgMap;
     Object.assign(merged, window.GAME_STATE);
@@ -806,9 +675,7 @@ const USE_BACKEND = Boolean(window.GAME_STATE && typeof window.GAME_STATE === "o
 const state = loadInitialState();
 
 function normalizeRoomBgMap() {
-  if (!state.roomBgMap || typeof state.roomBgMap !== "object") {
-    state.roomBgMap = {};
-  }
+  if (!state.roomBgMap || typeof state.roomBgMap !== "object") state.roomBgMap = {};
   const activePet = state.petId || "mumu";
   if (!state.roomBgMap.mumu) state.roomBgMap.mumu = activePet === "mumu" ? (state.roomBg || "default") : "default";
   if (!state.roomBgMap.limu) state.roomBgMap.limu = activePet === "limu" ? (state.roomBg || "default") : "default";
@@ -816,18 +683,16 @@ function normalizeRoomBgMap() {
   state.roomBg = state.roomBgMap[activePet] || "default";
 }
 
-if (!state.petNames || typeof state.petNames !== "object") {
-  state.petNames = { mumu: "Mumu", limu: "Limu" };
-}
-if (!state.affinities || typeof state.affinities !== "object") {
-  state.affinities = { mumu: Number(state.affinity || 0), limu: 0 };
-}
+if (!state.petNames || typeof state.petNames !== "object") state.petNames = { mumu: "Mumu", limu: "Limu" };
+if (!state.affinities || typeof state.affinities !== "object") state.affinities = { mumu: Number(state.affinity || 0), limu: 0 };
 if (!Array.isArray(state.owned)) state.owned = ["mumu", "limu"];
 if (!state.daysCount) state.daysCount = 1;
 if (!state.roomBg) state.roomBg = "default";
 normalizeRoomBgMap();
 if (!state.lastLimuGameAt) state.lastLimuGameAt = 0;
 if (!state.visitorId) state.visitorId = "";
+state.plushCount = Number(state.plushCount || 0);
+state.plushBuffUntil = Number(state.plushBuffUntil || 0);
 
 const $ = id => document.getElementById(id);
 let toastTimer, petImageTimer, visitorBubbleTimer;
@@ -867,6 +732,21 @@ const catalog = {
   ]
 };
 
+const ENERGY_DROWSY_THRESHOLD = 10;
+const HUNGER_LOW_THRESHOLD = 25;
+
+function isPlushBuffActive(nowSec = Math.floor(Date.now() / 1000)) {
+  return Number(state.plushBuffUntil || 0) > nowSec;
+}
+
+function isPetDrowsy() {
+  return clampStat(state.energy) <= ENERGY_DROWSY_THRESHOLD;
+}
+
+function isPetHungry() {
+  return clampStat(state.hunger) <= HUNGER_LOW_THRESHOLD;
+}
+
 function clampStat(n) {
   return Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
 }
@@ -875,16 +755,12 @@ function addLocalAffinity(delta, petId = null) {
   const targetId = petId || state.petId || "mumu";
   if (state.affinities[targetId] === undefined) state.affinities[targetId] = 0;
   state.affinities[targetId] = clampStat(Number(state.affinities[targetId]) + Number(delta));
-  if (targetId === (state.petId || "mumu")) {
-    state.affinity = state.affinities[targetId];
-  }
+  if (targetId === (state.petId || "mumu")) state.affinity = state.affinities[targetId];
 }
 
 function saveLocalState() {
   normalizeRoomBgMap();
-  try {
-    localStorage.setItem(STORAGE_KEY_1, JSON.stringify(state));
-  } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY_1, JSON.stringify(state)); } catch (e) {}
 }
 
 function handleLocalAction(action, extra = {}) {
@@ -923,8 +799,7 @@ function handleLocalAction(action, extra = {}) {
       state.happiness = clampStat(state.happiness + 5);
       addLocalAffinity(3);
       addLocalAffinity(3, guestId);
-      const guestName = state.petNames[guestId] || preset.name;
-      message = t("msg.invited", { name: guestName });
+      message = t("msg.invited", { name: state.petNames[guestId] || preset.name });
       break;
     }
     case "dismiss_visitor":
@@ -937,8 +812,7 @@ function handleLocalAction(action, extra = {}) {
       state.happiness = clampStat(state.happiness + 4);
       addLocalAffinity(4);
       addLocalAffinity(4, state.visitorId);
-      const guestName = state.petNames[state.visitorId] || (preset ? preset.name : state.visitorId);
-      message = t("msg.interactedVisitor", { name: guestName });
+      message = t("msg.interactedVisitor", { name: state.petNames[state.visitorId] || (preset ? preset.name : state.visitorId) });
       break;
     }
     case "select_room": {
@@ -991,11 +865,14 @@ function handleLocalAction(action, extra = {}) {
       break;
     case "limu_game_result": {
       const won = Boolean(extra.won);
-      state.lastLimuGameAt = Math.floor(Date.now() / 1000);
+      const nowSec = Math.floor(Date.now() / 1000);
+      state.lastLimuGameAt = nowSec;
       if (won) {
         const reward = 20;
         state.coins = Number(state.coins) + reward;
         state.happiness = clampStat(state.happiness + 10);
+        state.plushCount = Number(state.plushCount || 0) + 1;
+        state.plushBuffUntil = nowSec + PLUSH_BUFF_DURATION_SEC;
         addLocalAffinity(8, "limu");
         message = t("msg.limuWin", { reward });
       } else {
@@ -1012,11 +889,9 @@ function handleLocalAction(action, extra = {}) {
       const type = item.type || "";
       const value = item.value || "";
       const isFood = ["food", "drink"].includes(type);
-      if (!["theme", "floor", "hat", "food", "drink"].includes(type)) {
-        return { ok: false, message: t("msg.invalidItem") };
-      }
+      if (!["theme", "floor", "hat", "food", "drink"].includes(type)) return { ok: false, message: t("msg.invalidItem") };
       if (!isFood && state.owned.includes(id)) {
-        if (type === "hat") state.hat = (state.hat === value) ? "" : value;
+        if (type === "hat") state.hat = state.hat === value ? "" : value;
         else state[type] = value;
         addLocalAffinity(1);
         message = t("msg.applied");
@@ -1073,47 +948,16 @@ function getAffinityRank(score) {
   return t("ranks.new");
 }
 
-let petPosPercent = 36;
-let petBottomPx = 24;
-let petTargetPercent = 65;
-let petFacing = "right";
-let isMoving = false;
-let isBusyAction = false;
-let isDeskReplacing = false;
-let isLimuGameActive = false;
-let limuGameReadyToOpen = false;
+let petPosPercent = 36, petBottomPx = 24, petTargetPercent = 65, petFacing = "right";
+let isMoving = false, isBusyAction = false, isDeskReplacing = false, isLimuGameActive = false, limuGameReadyToOpen = false;
+let isPointerDownOnPet = false, isDraggingPet = false, dragMovedDistance = 0;
+let dragStartX = 0, dragStartY = 0, dragOriginLeftPx = 0, dragOriginBottomPx = 24, suppressNextPetClickUntil = 0;
+let walkPauseTimer = null, deskReplaceTimer = null, deskCooldownUntil = 0, wasTouchingDesk = false;
+let visitorPosPercent = 64, visitorTargetPercent = 28, visitorFacing = "left", visitorIsMoving = false;
+let isMutualInteracting = false, visitorPauseTimer = null, mutualInteractTimer = null, mutualCooldownUntil = 0, wasTouchingPet = false;
 
-let isPointerDownOnPet = false;
-let isDraggingPet = false;
-let dragMovedDistance = 0;
-let dragStartX = 0;
-let dragStartY = 0;
-let dragOriginLeftPx = 0;
-let dragOriginBottomPx = 24;
-let suppressNextPetClickUntil = 0;
-
-let walkPauseTimer = null;
-let deskReplaceTimer = null;
-let deskCooldownUntil = 0;
-let wasTouchingDesk = false;
-
-let visitorPosPercent = 64;
-let visitorTargetPercent = 28;
-let visitorFacing = "left";
-let visitorIsMoving = false;
-let isMutualInteracting = false;
-let visitorPauseTimer = null;
-let mutualInteractTimer = null;
-let mutualCooldownUntil = 0;
-let wasTouchingPet = false;
-
-const DRAG_THRESHOLD_PX = 10;
-const DESK_TRIGGER_CHANCE = 0.55;
-const DESK_REPLACE_DURATION = 1000;
-const DESK_COOLDOWN_MS = 5000;
-const LIMU_GAME_INTERVAL_SEC = 3 * 3600;
-const MUTUAL_INTERACT_DURATION = 2000;
-const MUTUAL_COOLDOWN_MS = 4500;
+const DRAG_THRESHOLD_PX = 10, DESK_TRIGGER_CHANCE = 0.55, DESK_REPLACE_DURATION = 1000, DESK_COOLDOWN_MS = 5000;
+const LIMU_GAME_INTERVAL_SEC = 3 * 3600, MUTUAL_INTERACT_DURATION = 2000, MUTUAL_COOLDOWN_MS = 4500;
 
 function isLimuCharacter() {
   return (state.petId || "").toLowerCase() === "limu";
@@ -1122,34 +966,31 @@ function isLimuCharacter() {
 function canOpenLimuGameOnClick() {
   if (!isLimuCharacter()) return false;
   const imgSrc = String($("petImage")?.dataset?.currentSrc || $("petImage")?.getAttribute("src") || "");
-  return Boolean(
-    isLimuGameActive ||
-    limuGameReadyToOpen ||
-    imgSrc.includes("limugame") ||
-    imgSrc.includes("game.png")
-  );
+  return Boolean(isLimuGameActive || limuGameReadyToOpen || imgSrc.includes("limugame") || imgSrc.includes("game.png"));
 }
 
 function tryOpenLimuGameFromPetClick() {
   if (!isLimuCharacter()) return false;
-  if (canOpenLimuGameOnClick()) {
-    openGuessModal();
-    return true;
-  }
+  if (canOpenLimuGameOnClick()) { openGuessModal(); return true; }
   return false;
 }
 
 function getNormalRoomStatusText() {
-  if (state.visitorId && state.petNames[state.visitorId]) {
-    return t("status.walkingWith", { name: state.petNames[state.visitorId] });
-  }
+  if (isPetDrowsy()) return t("status.drowsy");
+  if (isPetHungry()) return t("status.hungry");
+  if (state.visitorId && state.petNames[state.visitorId]) return t("status.walkingWith", { name: state.petNames[state.visitorId] });
   return state.happiness > 65 ? t("status.walking") : t("status.needCare");
 }
 
 function resetDeskStatusToNormal() {
   if (isBusyAction || isDeskReplacing || isLimuGameActive || isDraggingPet || isMutualInteracting) return;
   const normalText = getNormalRoomStatusText();
-  if ($("speechBubble")) $("speechBubble").textContent = state.happiness > 65 ? t("status.walking") : t("status.needCare");
+  const bubbleText = isPetDrowsy()
+    ? t("status.drowsy")
+    : isPetHungry()
+      ? t("status.hungry")
+      : (state.happiness > 65 ? t("status.walking") : t("status.needCare"));
+  if ($("speechBubble")) $("speechBubble").textContent = bubbleText;
   if ($("roomMessage")) $("roomMessage").textContent = normalText;
 }
 
@@ -1157,33 +998,23 @@ function triggerTimeDialogue(force = false) {
   if (!force && (isBusyAction || isDeskReplacing || isLimuGameActive || isDraggingPet || isMutualInteracting)) return;
   const now = Date.now();
   if (!force && now - lastTimeDialogueAt < 180000) return;
-
   const { period } = getTimeContext();
   const lines = t(`timeDialogue.${period}`);
   if (!Array.isArray(lines) || !lines.length) return;
-
   const line = lines[Math.floor(Math.random() * lines.length)];
   lastTimeDialogueAt = now;
-
   if ($("speechBubble")) $("speechBubble").textContent = line;
   if ($("roomMessage")) $("roomMessage").textContent = line;
-
   clearTimeout(timeDialogueTimer);
-  timeDialogueTimer = setTimeout(() => {
-    resetDeskStatusToNormal();
-  }, 4500);
+  timeDialogueTimer = setTimeout(resetDeskStatusToNormal, 4500);
 }
 
 function syncRoomWithClock({ announceChange = false } = {}) {
   const ctx = getTimeContext();
   const scene = $("roomScene");
-  if (scene) {
-    scene.dataset.timePeriod = ctx.period;
-  }
+  if (scene) scene.dataset.timePeriod = ctx.period;
   const badge = $("roomTimeBadge");
-  if (badge) {
-    badge.textContent = ctx.label;
-  }
+  if (badge) badge.textContent = ctx.label;
 
   const periodChanged = lastTimePeriod && lastTimePeriod !== ctx.period;
   lastTimePeriod = ctx.period;
@@ -1198,22 +1029,14 @@ function syncRoomWithClock({ announceChange = false } = {}) {
     saveLocalState();
     setRoomBg();
     renderRoomSelector();
-    if (announceChange || periodChanged) {
-      toast(t("timeSyncSwitchedRoom", { room: t("rooms." + ctx.room) }));
-    }
+    if (announceChange || periodChanged) toast(t("timeSyncSwitchedRoom", { room: t("rooms." + ctx.room) }));
   }
-
-  if (periodChanged) {
-    triggerTimeDialogue(true);
-  }
+  if (periodChanged) triggerTimeDialogue(true);
 }
 
 function toggleAutoTimeRoom() {
   autoTimeRoomEnabled = !autoTimeRoomEnabled;
-  try {
-    localStorage.setItem(AUTO_TIME_ROOM_STORAGE_KEY, autoTimeRoomEnabled ? "1" : "0");
-  } catch (e) {}
-
+  try { localStorage.setItem(AUTO_TIME_ROOM_STORAGE_KEY, autoTimeRoomEnabled ? "1" : "0"); } catch (e) {}
   if (autoTimeRoomEnabled) {
     const ctx = getTimeContext();
     const curId = state.petId || "mumu";
@@ -1246,16 +1069,48 @@ function setImgWithFallback(imgEl, candidates, fallbackSrc) {
   tryNext();
 }
 
+function buildPlushCandidates(charId, baseCandidates) {
+  if (!isPlushBuffActive() || !charId) return baseCandidates;
+  const plushCandidates = [
+    `images/pet/${charId}_plush_right.gif`,
+    `images/pet/${charId}plush.gif`,
+    `images/pet/${charId}_plush.png`
+  ];
+  const expanded = [];
+  for (const c of baseCandidates) {
+    if (c.includes("left.gif")) {
+      expanded.push(`images/pet/${charId}_plush_left.gif`, `images/pet/${charId}plush_left.gif`);
+    } else if (c.includes("right.gif")) {
+      expanded.push(`images/pet/${charId}_plush_right.gif`, `images/pet/${charId}plush_right.gif`);
+    } else if (c.includes("interact")) {
+      expanded.push(`images/pet/${charId}_plush_interact.png`, `images/pet/${charId}plush_interact.png`);
+    } else if (c.includes("move")) {
+      expanded.push(`images/pet/${charId}_plush_move.png`, `images/pet/${charId}plush_move.png`);
+    } else if (c.includes("happy")) {
+      expanded.push(`images/pet/${charId}_plush_happy.gif`, `images/pet/${charId}plush_happy.gif`);
+    } else if (c.includes("sleep")) {
+      expanded.push(`images/pet/${charId}_plush_sleep.png`, `images/pet/${charId}plush_sleep.png`);
+    } else if (c.includes("hungry")) {
+      expanded.push(`images/pet/${charId}_plush_hungry.png`, `images/pet/${charId}plush_hungry.png`);
+    }
+  }
+  return [...expanded, ...plushCandidates, ...baseCandidates];
+}
+
 function applyInteractPng(imgEl, charId) {
   if (!imgEl || !charId) return;
-  const candidates = [
+  const baseCandidates = [
     `images/pet/${charId}interact.png`,
     `images/pet/${charId}_interact.png`,
     `images/pet/${charId}happy.gif`,
     `images/pet/${charId}_happy.png`
   ];
-  imgEl.dataset.currentSrc = candidates[0];
-  setImgWithFallback(imgEl, candidates, DEFAULT_IMAGES.happy);
+  const candidates = buildPlushCandidates(charId, baseCandidates);
+  const key = (isPlushBuffActive() ? "plush:" : "") + candidates[0];
+  if (imgEl.dataset.currentSrc !== key) {
+    imgEl.dataset.currentSrc = key;
+    setImgWithFallback(imgEl, candidates, DEFAULT_IMAGES.happy);
+  }
 }
 
 function updateDeskImage() {
@@ -1263,61 +1118,78 @@ function updateDeskImage() {
   const deskImg = $("deskImg");
   if (!deskEl || !deskImg) return;
   const prefix = state.petId || "mumu";
-  const primaryPath = `images/room/${prefix}desk.png`;
-
   deskEl.classList.remove("fallback");
   deskImg.style.display = "block";
-  deskImg.onerror = () => {
-    deskImg.style.display = "none";
-    deskEl.classList.add("fallback");
-  };
-  deskImg.src = primaryPath;
+  deskImg.onerror = () => { deskImg.style.display = "none"; deskEl.classList.add("fallback"); };
+  deskImg.src = `images/room/${prefix}desk.png`;
 }
 
 function applyWalkGif() {
   if (isBusyAction || isDeskReplacing || isLimuGameActive || isDraggingPet || isMutualInteracting) return;
   const img = $("petImage");
+  const petEl = $("pet");
   if (!img) return;
   const prefix = state.petId || "mumu";
-  const filePath = `images/pet/${prefix}${petFacing}.gif`;
+  const plushTag = isPlushBuffActive() ? "plush:" : "";
 
-  if (!img.dataset.currentSrc || img.dataset.currentSrc !== filePath) {
-    img.dataset.currentSrc = filePath;
-    img.onerror = () => {
-      img.onerror = null;
-      img.src = DEFAULT_IMAGES.idle;
-    };
-    img.src = filePath;
+  if (isPetDrowsy()) {
+    petEl?.classList.add("sleeping");
+    const candidates = buildPlushCandidates(prefix, [
+      `images/pet/${prefix}_sleep.png`,
+      `images/pet/${prefix}sleep.gif`,
+      `images/pet/${prefix}_idle.png`
+    ]);
+    const key = plushTag + "drowsy";
+    if (img.dataset.currentSrc !== key) {
+      img.dataset.currentSrc = key;
+      setImgWithFallback(img, candidates, DEFAULT_IMAGES.sleep);
+    }
+    return;
+  }
+  petEl?.classList.remove("sleeping");
+
+  if (isPetHungry()) {
+    const candidates = buildPlushCandidates(prefix, [
+      `images/pet/${prefix}_hungry.png`,
+      `images/pet/${prefix}hungry.gif`,
+      `images/pet/${prefix}_idle.png`
+    ]);
+    const key = plushTag + "hungry";
+    if (img.dataset.currentSrc !== key) {
+      img.dataset.currentSrc = key;
+      setImgWithFallback(img, candidates, DEFAULT_IMAGES.hungry);
+    }
+    return;
+  }
+
+  const basePath = `images/pet/${prefix}${petFacing}.gif`;
+  const candidates = buildPlushCandidates(prefix, [basePath]);
+  const key = plushTag + basePath;
+  if (img.dataset.currentSrc !== key) {
+    img.dataset.currentSrc = key;
+    setImgWithFallback(img, candidates, DEFAULT_IMAGES.idle);
   }
 }
 
 function applyVisitorWalkGif() {
   const guestId = state.visitorId || "";
   if (!guestId) return;
-  if (isMutualInteracting) {
-    applyInteractPng($("visitorImage"), guestId);
-    return;
-  }
+  if (isMutualInteracting) { applyInteractPng($("visitorImage"), guestId); return; }
   const img = $("visitorImage");
   if (!img) return;
-  const filePath = `images/pet/${guestId}${visitorFacing}.gif`;
-
-  if (!img.dataset.currentSrc || img.dataset.currentSrc !== filePath) {
-    img.dataset.currentSrc = filePath;
-    img.onerror = () => {
-      img.onerror = null;
-      img.src = DEFAULT_IMAGES.idle;
-    };
-    img.src = filePath;
+  const basePath = `images/pet/${guestId}${visitorFacing}.gif`;
+  const candidates = buildPlushCandidates(guestId, [basePath]);
+  const key = (isPlushBuffActive() ? "plush:" : "") + basePath;
+  if (img.dataset.currentSrc !== key) {
+    img.dataset.currentSrc = key;
+    setImgWithFallback(img, candidates, DEFAULT_IMAGES.idle);
   }
 }
 
 function pickNextVisitorTarget() {
   if (!state.visitorId || isMutualInteracting) return;
   let next = 18 + Math.random() * 58;
-  if (Math.abs(next - visitorPosPercent) < 14) {
-    next = visitorPosPercent > 50 ? 20 + Math.random() * 18 : 58 + Math.random() * 16;
-  }
+  if (Math.abs(next - visitorPosPercent) < 14) next = visitorPosPercent > 50 ? 20 + Math.random() * 18 : 58 + Math.random() * 16;
   visitorTargetPercent = next;
   visitorFacing = visitorTargetPercent < visitorPosPercent ? "left" : "right";
   visitorIsMoving = true;
@@ -1325,10 +1197,8 @@ function pickNextVisitorTarget() {
 }
 
 function triggerMutualInteraction() {
-  const guestId = state.visitorId || "";
-  const hostId = state.petId || "mumu";
+  const guestId = state.visitorId || "", hostId = state.petId || "mumu";
   if (!guestId || isMutualInteracting || isDeskReplacing || isLimuGameActive || isBusyAction) return;
-
   isMutualInteracting = true;
   isMoving = false;
   visitorIsMoving = false;
@@ -1338,7 +1208,6 @@ function triggerMutualInteraction() {
 
   const guestName = state.petNames[guestId] || guestId;
   const hostName = state.petName || hostId;
-
   applyInteractPng($("petImage"), hostId);
   applyInteractPng($("visitorImage"), guestId);
 
@@ -1347,13 +1216,11 @@ function triggerMutualInteraction() {
   if ($("roomMessage")) $("roomMessage").textContent = t("status.interactingRoom", { host: hostName, guest: guestName });
 
   mutualCooldownUntil = Date.now() + MUTUAL_INTERACT_DURATION + MUTUAL_COOLDOWN_MS;
-
   mutualInteractTimer = setTimeout(() => {
     isMutualInteracting = false;
     if ($("petImage")) $("petImage").dataset.currentSrc = "";
     if ($("visitorImage")) $("visitorImage").dataset.currentSrc = "";
     if ($("visitorBubble")) $("visitorBubble").textContent = t("status.visitorDefault");
-
     if (!isDraggingPet && !isDeskReplacing && !isLimuGameActive && !isBusyAction) {
       applyWalkGif();
       resetDeskStatusToNormal();
@@ -1362,7 +1229,6 @@ function triggerMutualInteraction() {
       isMoving = true;
       applyWalkGif();
     }
-
     if (state.visitorId) {
       applyVisitorWalkGif();
       visitorTargetPercent = visitorPosPercent > 50 ? 24 + Math.random() * 18 : 62 + Math.random() * 16;
@@ -1375,17 +1241,11 @@ function triggerMutualInteraction() {
 
 function checkMutualTouch() {
   if (!state.visitorId || isMutualInteracting || isDeskReplacing || isLimuGameActive || isBusyAction) return;
-  const petEl = $("pet");
-  const visitorEl = $("visitorWrap");
+  const petEl = $("pet"), visitorEl = $("visitorWrap");
   if (!petEl || !visitorEl || !visitorEl.classList.contains("active")) return;
-
-  const pRect = petEl.getBoundingClientRect();
-  const vRect = visitorEl.getBoundingClientRect();
-
-  const horizontalOverlap = (pRect.right - 24) >= (vRect.left + 24) && (pRect.left + 24) <= (vRect.right - 24);
-  const verticalOverlap = (pRect.bottom - 10) >= (vRect.top + 20) && (pRect.top + 20) <= (vRect.bottom + 10);
-  const touching = horizontalOverlap && verticalOverlap;
-
+  const pRect = petEl.getBoundingClientRect(), vRect = visitorEl.getBoundingClientRect();
+  const touching = (pRect.right - 24) >= (vRect.left + 24) && (pRect.left + 24) <= (vRect.right - 24)
+    && (pRect.bottom - 10) >= (vRect.top + 20) && (pRect.top + 20) <= (vRect.bottom + 10);
   if (touching && !wasTouchingPet && Date.now() >= mutualCooldownUntil) {
     wasTouchingPet = true;
     triggerMutualInteraction();
@@ -1398,26 +1258,20 @@ function applyDragMoveImage() {
   const img = $("petImage");
   if (!img) return;
   const prefix = state.petId || "mumu";
-  const movePath = `images/pet/${prefix}move.png`;
-  if (img.dataset.currentSrc !== movePath) {
-    img.dataset.currentSrc = movePath;
-    setImgWithFallback(
-      img,
-      [movePath, `images/pet/${prefix}_move.png`],
-      DEFAULT_IMAGES.happy
-    );
+  const baseCandidates = [`images/pet/${prefix}move.png`, `images/pet/${prefix}_move.png`];
+  const candidates = buildPlushCandidates(prefix, baseCandidates);
+  const key = (isPlushBuffActive() ? "plush:" : "") + baseCandidates[0];
+  if (img.dataset.currentSrc !== key) {
+    img.dataset.currentSrc = key;
+    setImgWithFallback(img, candidates, DEFAULT_IMAGES.happy);
   }
 }
 
 function preparePetPointerDown(clientX, clientY) {
   if (isDeskReplacing) return;
-  const scene = $("roomScene");
-  const wrap = $("petWrap");
+  const scene = $("roomScene"), wrap = $("petWrap");
   if (!scene || !wrap) return;
-
-  const sceneRect = scene.getBoundingClientRect();
-  const wrapRect = wrap.getBoundingClientRect();
-
+  const sceneRect = scene.getBoundingClientRect(), wrapRect = wrap.getBoundingClientRect();
   isPointerDownOnPet = true;
   isDraggingPet = false;
   dragMovedDistance = 0;
@@ -1431,7 +1285,6 @@ function enterMoveMode() {
   if (isDraggingPet) return;
   const wrap = $("petWrap");
   if (!wrap) return;
-
   isDraggingPet = true;
   isMutualInteracting = false;
   isBusyAction = false;
@@ -1441,7 +1294,6 @@ function enterMoveMode() {
   clearTimeout(mutualInteractTimer);
   clearTimeout(timeDialogueTimer);
   $("pet")?.classList.remove("petted", "sleeping");
-
   wrap.classList.add("dragging");
   applyDragMoveImage();
   if (state.visitorId && $("visitorImage")) {
@@ -1454,43 +1306,27 @@ function enterMoveMode() {
 
 function updatePetPointerMove(clientX, clientY) {
   if (!isPointerDownOnPet || isDeskReplacing) return;
-  const scene = $("roomScene");
-  const wrap = $("petWrap");
+  const scene = $("roomScene"), wrap = $("petWrap");
   if (!scene || !wrap) return;
-
-  const dx = clientX - dragStartX;
-  const dy = clientY - dragStartY;
+  const dx = clientX - dragStartX, dy = clientY - dragStartY;
   dragMovedDistance = Math.hypot(dx, dy);
-
-  if (!isDraggingPet && dragMovedDistance >= DRAG_THRESHOLD_PX) {
-    enterMoveMode();
-  }
+  if (!isDraggingPet && dragMovedDistance >= DRAG_THRESHOLD_PX) enterMoveMode();
   if (!isDraggingPet) return;
 
   const sceneRect = scene.getBoundingClientRect();
-  const wrapWidth = wrap.offsetWidth || 146;
-  const wrapHeight = wrap.offsetHeight || 132;
-
-  const minX = 8;
-  const maxX = Math.max(minX + 10, sceneRect.width - wrapWidth - 8);
-  const minY = 8;
-  const maxY = Math.max(minY + 10, sceneRect.height - wrapHeight - 12);
-
+  const wrapWidth = wrap.offsetWidth || 146, wrapHeight = wrap.offsetHeight || 132;
+  const minX = 8, maxX = Math.max(minX + 10, sceneRect.width - wrapWidth - 8);
+  const minY = 8, maxY = Math.max(minY + 10, sceneRect.height - wrapHeight - 12);
   const nextLeftPx = Math.min(maxX, Math.max(minX, dragOriginLeftPx + dx));
   const nextBottomPx = Math.min(maxY, Math.max(minY, dragOriginBottomPx - dy));
-
-  if (Math.abs(dx) > 2) {
-    petFacing = dx < 0 ? "left" : "right";
-  }
+  if (Math.abs(dx) > 2) petFacing = dx < 0 ? "left" : "right";
 
   petPosPercent = ((nextLeftPx + wrapWidth / 2) / sceneRect.width) * 100;
   petBottomPx = nextBottomPx;
-
   wrap.style.transform = "none";
   wrap.style.top = "auto";
   wrap.style.left = `${nextLeftPx.toFixed(1)}px`;
   wrap.style.bottom = `${nextBottomPx.toFixed(1)}px`;
-
   checkDeskCollision();
   checkMutualTouch();
 }
@@ -1500,29 +1336,20 @@ function finishPetPointer() {
   const wasMovingMode = isDraggingPet;
   isPointerDownOnPet = false;
   isDraggingPet = false;
-
-  const wrap = $("petWrap");
-  if (wrap) wrap.classList.remove("dragging");
+  $("petWrap")?.classList.remove("dragging");
 
   if (wasMovingMode) {
     suppressNextPetClickUntil = Date.now() + 260;
     if (isDeskReplacing || isMutualInteracting) return false;
-
     isBusyAction = false;
-    if (isLimuGameActive) {
-      enterLimuGamePrompt();
-      return false;
-    }
+    if (isLimuGameActive) { enterLimuGamePrompt(); return false; }
     if ($("petImage")) $("petImage").dataset.currentSrc = "";
     applyWalkGif();
     resetDeskStatusToNormal();
     toast(t("status.movedToast"));
-
     clearTimeout(walkPauseTimer);
     walkPauseTimer = setTimeout(() => {
-      if (!isBusyAction && !isDeskReplacing && !isLimuGameActive && !isDraggingPet && !isMutualInteracting) {
-        pickNextWalkTarget();
-      }
+      if (!isBusyAction && !isDeskReplacing && !isLimuGameActive && !isDraggingPet && !isMutualInteracting) pickNextWalkTarget();
     }, 800);
     return false;
   }
@@ -1530,10 +1357,7 @@ function finishPetPointer() {
 }
 
 async function performPetAction() {
-  if (canOpenLimuGameOnClick()) {
-    openGuessModal();
-    return;
-  }
+  if (canOpenLimuGameOnClick()) { openGuessModal(); return; }
   if (isDraggingPet) return;
   if (await request("pet")) {
     setPetImage("happy", 1600);
@@ -1547,12 +1371,8 @@ async function performPetAction() {
 }
 
 function triggerDeskCollisionGif() {
-  const deskEl = $("roomDesk");
-  const stageEl = $("deskGifStage");
-  const stageImg = $("deskGifImg");
-  const petWrap = $("petWrap");
+  const deskEl = $("roomDesk"), stageEl = $("deskGifStage"), stageImg = $("deskGifImg"), petWrap = $("petWrap");
   if (!deskEl || !stageEl || !stageImg || !petWrap) return;
-
   isDeskReplacing = true;
   isMutualInteracting = false;
   isMoving = false;
@@ -1562,38 +1382,26 @@ function triggerDeskCollisionGif() {
 
   const prefix = state.petId || "mumu";
   const variant = Math.random() < 0.5 ? "desk1" : "desk2";
-  const gifPath = `images/pet/${prefix}${variant}.gif`;
-
+  const candidates = buildPlushCandidates(prefix, [`images/pet/${prefix}${variant}.gif`]);
   deskEl.classList.add("desk-hidden");
   petWrap.classList.add("hidden-for-desk");
   stageEl.classList.add("active");
-
-  stageImg.onerror = () => {
-    stageImg.onerror = null;
-    stageImg.src = DEFAULT_IMAGES.happy;
-  };
-  stageImg.src = gifPath;
+  setImgWithFallback(stageImg, candidates, DEFAULT_IMAGES.happy);
 
   if ($("speechBubble")) $("speechBubble").textContent = t("status.deskInUse");
   if ($("roomMessage")) $("roomMessage").textContent = t("status.deskInUse");
 
   deskCooldownUntil = Date.now() + DESK_REPLACE_DURATION + DESK_COOLDOWN_MS;
-
   deskReplaceTimer = setTimeout(() => {
     stageEl.classList.remove("active");
     stageImg.removeAttribute("src");
     deskEl.classList.remove("desk-hidden");
     petWrap.classList.remove("hidden-for-desk");
-
     isDeskReplacing = false;
-    if (isLimuGameActive) {
-      enterLimuGamePrompt();
-      return;
-    }
+    if (isLimuGameActive) { enterLimuGamePrompt(); return; }
     if ($("petImage")) $("petImage").dataset.currentSrc = "";
     applyWalkGif();
     resetDeskStatusToNormal();
-
     petTargetPercent = 20 + Math.random() * 28;
     petFacing = petTargetPercent < petPosPercent ? "left" : "right";
     isMoving = true;
@@ -1603,34 +1411,22 @@ function triggerDeskCollisionGif() {
 
 function checkDeskCollision() {
   if (isBusyAction || isDeskReplacing || isLimuGameActive) return;
-  const petEl = $("pet");
-  const deskEl = $("roomDesk");
+  const petEl = $("pet"), deskEl = $("roomDesk");
   if (!petEl || !deskEl) return;
-
-  const pRect = petEl.getBoundingClientRect();
-  const dRect = deskEl.getBoundingClientRect();
-
+  const pRect = petEl.getBoundingClientRect(), dRect = deskEl.getBoundingClientRect();
   const touching = (pRect.right - 20) >= (dRect.left + 12) && (pRect.left + 20) <= (dRect.right - 8);
-
   if (touching && !wasTouchingDesk && Date.now() >= deskCooldownUntil) {
     wasTouchingDesk = true;
-    if (Math.random() < DESK_TRIGGER_CHANCE) {
-      triggerDeskCollisionGif();
-    } else {
-      deskCooldownUntil = Date.now() + 2200;
-    }
-  } else if (!touching) {
-    if (wasTouchingDesk) {
-      wasTouchingDesk = false;
-      resetDeskStatusToNormal();
-    }
+    if (Math.random() < DESK_TRIGGER_CHANCE) triggerDeskCollisionGif();
+    else deskCooldownUntil = Date.now() + 2200;
+  } else if (!touching && wasTouchingDesk) {
+    wasTouchingDesk = false;
+    resetDeskStatusToNormal();
   }
 }
 
 function enterLimuGamePrompt() {
-  if (!isLimuCharacter()) return;
-  if (isDeskReplacing || isDraggingPet) return;
-
+  if (!isLimuCharacter() || isDeskReplacing || isDraggingPet) return;
   isLimuGameActive = true;
   limuGameReadyToOpen = true;
   isMutualInteracting = false;
@@ -1638,7 +1434,6 @@ function enterLimuGamePrompt() {
   isMoving = false;
   clearTimeout(walkPauseTimer);
   clearTimeout(mutualInteractTimer);
-
   const img = $("petImage");
   if (img) {
     img.dataset.currentSrc = "limugame";
@@ -1650,38 +1445,22 @@ function enterLimuGamePrompt() {
 }
 
 function checkLimuHourlyGame() {
-  if (!isLimuCharacter()) {
-    limuGameReadyToOpen = false;
-    isLimuGameActive = false;
-    return;
-  }
+  if (!isLimuCharacter()) { limuGameReadyToOpen = false; isLimuGameActive = false; return; }
   if (isDeskReplacing || isDraggingPet) return;
-
   const nowSec = Math.floor(Date.now() / 1000);
   const lastAt = Number(state.lastLimuGameAt || 0);
-  if (lastAt === 0 || (nowSec - lastAt) >= LIMU_GAME_INTERVAL_SEC || limuGameReadyToOpen) {
-    enterLimuGamePrompt();
-  }
+  if (lastAt === 0 || (nowSec - lastAt) >= LIMU_GAME_INTERVAL_SEC || limuGameReadyToOpen) enterLimuGamePrompt();
 }
 
 function openGuessModal() {
   const modal = $("guessModal");
   if (!modal) return;
-  const titleEl = $("guessTitle");
-  const box1 = $("guessBox1");
-  const box2 = $("guessBox2");
-  const img1 = $("guessImg1");
-  const img2 = $("guessImg2");
-  const replayBtn = $("guessReplayBtn");
-
-  if (titleEl) titleEl.textContent = t("ui.guessTitle");
-  if (box1) box1.disabled = false;
-  if (box2) box2.disabled = false;
-  if (replayBtn) replayBtn.classList.remove("show");
-
-  setImgWithFallback(img1, ["images/game/box.png", "images/pet/box.png"], DEFAULT_IMAGES.idle);
-  setImgWithFallback(img2, ["images/game/box.png", "images/pet/box.png"], DEFAULT_IMAGES.idle);
-
+  if ($("guessTitle")) $("guessTitle").textContent = t("ui.guessTitle");
+  if ($("guessBox1")) $("guessBox1").disabled = false;
+  if ($("guessBox2")) $("guessBox2").disabled = false;
+  $("guessReplayBtn")?.classList.remove("show");
+  setImgWithFallback($("guessImg1"), ["images/game/box.png", "images/pet/box.png"], DEFAULT_IMAGES.idle);
+  setImgWithFallback($("guessImg2"), ["images/game/box.png", "images/pet/box.png"], DEFAULT_IMAGES.idle);
   modal.classList.add("show");
   request("limu_game_start");
 }
@@ -1698,42 +1477,27 @@ function closeGuessModal() {
 }
 
 async function handleGuessPick(chosenBox) {
-  const box1 = $("guessBox1");
-  const box2 = $("guessBox2");
+  const box1 = $("guessBox1"), box2 = $("guessBox2");
   const chosenImg = chosenBox === 1 ? $("guessImg1") : $("guessImg2");
-  const titleEl = $("guessTitle");
-  const replayBtn = $("guessReplayBtn");
-
+  const titleEl = $("guessTitle"), replayBtn = $("guessReplayBtn");
   if (box1) box1.disabled = true;
   if (box2) box2.disabled = true;
 
   const isCorrect = Math.random() < 0.5;
-
   if (isCorrect) {
     if (titleEl) titleEl.textContent = t("ui.guessWin");
-    setImgWithFallback(
-      chosenImg,
-      ["images/game/correct.png", "images/pet/correct.png"],
-      DEFAULT_IMAGES.happy
-    );
+    setImgWithFallback(chosenImg, ["images/game/plush.png", "images/game/correct.png", "images/pet/correct.png"], DEFAULT_IMAGES.happy);
   } else {
     if (titleEl) titleEl.textContent = t("ui.guessLose");
-    setImgWithFallback(
-      chosenImg,
-      ["images/game/wrong.png", "images/pet/wrong.png"],
-      DEFAULT_IMAGES.sleep
-    );
+    setImgWithFallback(chosenImg, ["images/game/wrong.png", "images/pet/wrong.png"], DEFAULT_IMAGES.sleep);
   }
-
-  if (replayBtn) replayBtn.classList.add("show");
+  replayBtn?.classList.add("show");
   await request("limu_game_result", { won: isCorrect, box: chosenBox });
 }
 
 function pickNextWalkTarget() {
   let next = 18 + Math.random() * 64;
-  if (Math.abs(next - petPosPercent) < 14) {
-    next = petPosPercent > 50 ? 20 + Math.random() * 18 : 66 + Math.random() * 15;
-  }
+  if (Math.abs(next - petPosPercent) < 14) next = petPosPercent > 50 ? 20 + Math.random() * 18 : 66 + Math.random() * 15;
   petTargetPercent = next;
   petFacing = petTargetPercent < petPosPercent ? "left" : "right";
   isMoving = true;
@@ -1741,18 +1505,28 @@ function pickNextWalkTarget() {
 }
 
 function walkLoop() {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const plushActiveNow = isPlushBuffActive(nowSec);
+  if (plushWasActive && !plushActiveNow) {
+    plushWasActive = false;
+    if ($("petImage")) $("petImage").dataset.currentSrc = "";
+    if ($("visitorImage")) $("visitorImage").dataset.currentSrc = "";
+    applyWalkGif();
+    applyVisitorWalkGif();
+    toast(t("msg.plushExpired"));
+  } else if (plushActiveNow) {
+    plushWasActive = true;
+  }
+
   const wrap = $("petWrap");
   if (wrap && !isBusyAction && !isDeskReplacing && !isLimuGameActive && !isDraggingPet && !isMutualInteracting && isMoving) {
-    const diff = petTargetPercent - petPosPercent;
-    const speed = 0.14;
+    const diff = petTargetPercent - petPosPercent, speed = 0.14;
     if (Math.abs(diff) <= speed) {
       petPosPercent = petTargetPercent;
       isMoving = false;
       clearTimeout(walkPauseTimer);
       walkPauseTimer = setTimeout(() => {
-        if (!isBusyAction && !isDeskReplacing && !isLimuGameActive && !isDraggingPet && !isMutualInteracting) {
-          pickNextWalkTarget();
-        }
+        if (!isBusyAction && !isDeskReplacing && !isLimuGameActive && !isDraggingPet && !isMutualInteracting) pickNextWalkTarget();
       }, 1400 + Math.random() * 1800);
     } else {
       petPosPercent += diff > 0 ? speed : -speed;
@@ -1768,15 +1542,12 @@ function walkLoop() {
 
   const vWrap = $("visitorWrap");
   if (vWrap && state.visitorId && !isMutualInteracting && visitorIsMoving) {
-    const vDiff = visitorTargetPercent - visitorPosPercent;
-    const vSpeed = 0.11;
+    const vDiff = visitorTargetPercent - visitorPosPercent, vSpeed = 0.11;
     if (Math.abs(vDiff) <= vSpeed) {
       visitorPosPercent = visitorTargetPercent;
       visitorIsMoving = false;
       clearTimeout(visitorPauseTimer);
-      visitorPauseTimer = setTimeout(() => {
-        if (state.visitorId && !isMutualInteracting) pickNextVisitorTarget();
-      }, 1600 + Math.random() * 2000);
+      visitorPauseTimer = setTimeout(() => { if (state.visitorId && !isMutualInteracting) pickNextVisitorTarget(); }, 1600 + Math.random() * 2000);
     } else {
       visitorPosPercent += vDiff > 0 ? vSpeed : -vSpeed;
       visitorFacing = vDiff < 0 ? "left" : "right";
@@ -1785,28 +1556,22 @@ function walkLoop() {
     vWrap.style.left = `${visitorPosPercent.toFixed(2)}%`;
   }
 
-  if (state.visitorId && !isDraggingPet) {
-    checkMutualTouch();
-  }
-
+  if (state.visitorId && !isDraggingPet) checkMutualTouch();
   requestAnimationFrame(walkLoop);
 }
 
 async function request(action, extra = {}) {
   normalizeRoomBgMap();
   const payload = Object.assign({ action }, extra, { roomBgMap: state.roomBgMap });
-
   if (!USE_BACKEND) {
     const res = handleLocalAction(action, extra);
-    if (!res.ok) {
-      toast(res.message);
-      return false;
-    }
+    if (!res.ok) { toast(res.message); return false; }
+    if ($("petImage")) $("petImage").dataset.currentSrc = "";
+    if ($("visitorImage")) $("visitorImage").dataset.currentSrc = "";
     render();
     if (action !== "tick") toast(res.message);
     return true;
   }
-
   try {
     const response = await fetch(location.href, {
       method: "POST",
@@ -1815,17 +1580,12 @@ async function request(action, extra = {}) {
     });
     const data = await response.json();
     if (!data.ok) { toast(data.message); return false; }
-
     const prevMap = Object.assign({}, state.roomBgMap);
     const activePetBefore = state.petId;
     Object.assign(state, data.state || {});
-
-    if (data.state && data.state.roomBgMap && typeof data.state.roomBgMap === "object") {
-      state.roomBgMap = Object.assign({}, prevMap, data.state.roomBgMap);
-    } else {
-      state.roomBgMap = prevMap;
-    }
-
+    state.roomBgMap = (data.state && data.state.roomBgMap && typeof data.state.roomBgMap === "object")
+      ? Object.assign({}, prevMap, data.state.roomBgMap)
+      : prevMap;
     const activePet = state.petId || activePetBefore || "mumu";
     if (action === "select_room" && extra.roomBg) {
       state.roomBgMap[activePet] = extra.roomBg;
@@ -1835,16 +1595,12 @@ async function request(action, extra = {}) {
       state.roomBgMap[activePet] = state.roomBg;
     }
     saveLocalState();
-
     render();
     if (action !== "tick") toast(data.message);
     return true;
   } catch (err) {
     const res = handleLocalAction(action, extra);
-    if (!res.ok) {
-      toast(res.message);
-      return false;
-    }
+    if (!res.ok) { toast(res.message); return false; }
     render();
     if (action !== "tick") toast(res.message);
     return true;
@@ -1861,41 +1617,23 @@ function toast(msg) {
 }
 
 function setRoomBg() {
-  const bgImg = $("roomBgImg");
-  const scene = $("roomScene");
+  const bgImg = $("roomBgImg"), scene = $("roomScene");
   normalizeRoomBgMap();
   const roomKey = state.roomBg || "default";
-  if (scene) {
-    scene.dataset.room = roomKey;
-  }
+  if (scene) scene.dataset.room = roomKey;
   if (!bgImg) return;
-
-  if (roomKey === "default") {
-    bgImg.classList.remove("active");
-    bgImg.removeAttribute("src");
-    return;
-  }
-
+  if (roomKey === "default") { bgImg.classList.remove("active"); bgImg.removeAttribute("src"); return; }
   const targetSrc = `images/room/room_${roomKey}.png`;
-  bgImg.onload = () => {
-    bgImg.classList.add("active");
-  };
-  bgImg.onerror = () => {
-    bgImg.classList.remove("active");
-  };
-  if (bgImg.getAttribute("src") !== targetSrc) {
-    bgImg.classList.remove("active");
-    bgImg.src = targetSrc;
-  } else if (bgImg.complete && bgImg.naturalWidth > 0) {
-    bgImg.classList.add("active");
-  }
+  bgImg.onload = () => { bgImg.style.display = "block"; bgImg.classList.add("active"); };
+  bgImg.onerror = () => { bgImg.classList.remove("active"); bgImg.style.display = "none"; };
+  if (bgImg.getAttribute("src") !== targetSrc) { bgImg.classList.remove("active"); bgImg.src = targetSrc; }
+  else if (bgImg.complete && bgImg.naturalWidth > 0) { bgImg.style.display = "block"; bgImg.classList.add("active"); }
 }
 
 function setPetImage(type = "idle", duration = 0) {
   const img = $("petImage");
   if (!img) return;
   const prefix = state.petId || "mumu";
-
   if (type === "idle") {
     isBusyAction = false;
     img.dataset.currentSrc = "";
@@ -1903,7 +1641,6 @@ function setPetImage(type = "idle", duration = 0) {
     resetDeskStatusToNormal();
     return;
   }
-
   clearTimeout(deskReplaceTimer);
   clearTimeout(mutualInteractTimer);
   isDeskReplacing = false;
@@ -1913,11 +1650,11 @@ function setPetImage(type = "idle", duration = 0) {
   $("petWrap")?.classList.remove("hidden-for-desk");
 
   isBusyAction = true;
-  const candidates = (type === "happy" || type === "eat")
+  const baseCandidates = (type === "happy" || type === "eat")
     ? [`images/pet/${prefix}${type}.gif`, `images/pet/${prefix}_${type}.png`]
     : [`images/pet/${prefix}_${type}.png`];
-
-  img.dataset.currentSrc = candidates[0];
+  const candidates = buildPlushCandidates(prefix, baseCandidates);
+  img.dataset.currentSrc = (isPlushBuffActive() ? "plush:" : "") + baseCandidates[0];
   setImgWithFallback(img, candidates, DEFAULT_IMAGES[type] || DEFAULT_IMAGES.idle);
 
   if (duration > 0) {
@@ -1939,83 +1676,53 @@ function selectPet(petObj) {
   state.petNames[curId] = state.petName;
   state.affinities[curId] = Number(state.affinity || 0);
   state.roomBgMap[curId] = state.roomBg || "default";
-
   state.petId = petObj.id;
   state.petName = state.petNames[petObj.id] || petObj.name;
   state.affinity = Number(state.affinities[petObj.id] ?? 0);
   state.roomBg = state.roomBgMap[petObj.id] || "default";
-  if (!Array.isArray(state.owned)) state.owned = [];
   if (!state.owned.includes(petObj.id)) state.owned.push(petObj.id);
   if (state.visitorId === petObj.id) state.visitorId = "";
   saveLocalState();
 
-  clearTimeout(deskReplaceTimer);
-  clearTimeout(mutualInteractTimer);
-  isDeskReplacing = false;
-  isMutualInteracting = false;
-  wasTouchingPet = false;
-  isLimuGameActive = false;
-  limuGameReadyToOpen = false;
-  isBusyAction = false;
-  isPointerDownOnPet = false;
-  isDraggingPet = false;
-  wasTouchingDesk = false;
-  $("petWrap")?.classList.remove("dragging");
+  clearTimeout(deskReplaceTimer); clearTimeout(mutualInteractTimer);
+  isDeskReplacing = isMutualInteracting = wasTouchingPet = isLimuGameActive = limuGameReadyToOpen = isBusyAction = isPointerDownOnPet = isDraggingPet = wasTouchingDesk = false;
+  $("petWrap")?.classList.remove("dragging", "hidden-for-desk");
   $("guessModal")?.classList.remove("show");
   $("deskGifStage")?.classList.remove("active");
   $("roomDesk")?.classList.remove("desk-hidden");
-  $("petWrap")?.classList.remove("hidden-for-desk");
-
-  const img = $("petImage");
-  if (img) img.dataset.currentSrc = "";
-  render();
-  syncRoomWithClock();
-  resetDeskStatusToNormal();
-  checkLimuHourlyGame();
+  if ($("petImage")) $("petImage").dataset.currentSrc = "";
+  render(); syncRoomWithClock(); resetDeskStatusToNormal(); checkLimuHourlyGame();
   toast(t("msg.petSwitched"));
   request("select_pet", { petId: petObj.id, roomBg: state.roomBg });
 }
 
 async function inviteFriend(guestId) {
   if (!guestId || guestId === state.petId) return;
-  state.visitorId = guestId;
-  isMutualInteracting = false;
-  wasTouchingPet = false;
+  state.visitorId = guestId; isMutualInteracting = wasTouchingPet = false;
   visitorPosPercent = petPosPercent > 50 ? 26 : 68;
-  const vWrap = $("visitorWrap");
-  if (vWrap) vWrap.style.left = `${visitorPosPercent}%`;
-  const vImg = $("visitorImage");
-  if (vImg) vImg.dataset.currentSrc = "";
-  render();
-  pickNextVisitorTarget();
+  if ($("visitorWrap")) $("visitorWrap").style.left = `${visitorPosPercent}%`;
+  if ($("visitorImage")) $("visitorImage").dataset.currentSrc = "";
+  render(); pickNextVisitorTarget();
   await request("invite_pet", { guestId });
 }
 
 async function dismissVisitor() {
-  state.visitorId = "";
-  visitorIsMoving = false;
-  isMutualInteracting = false;
-  wasTouchingPet = false;
-  clearTimeout(visitorPauseTimer);
-  clearTimeout(mutualInteractTimer);
+  state.visitorId = ""; visitorIsMoving = isMutualInteracting = wasTouchingPet = false;
+  clearTimeout(visitorPauseTimer); clearTimeout(mutualInteractTimer);
   if ($("petImage")) $("petImage").dataset.currentSrc = "";
-  render();
-  resetDeskStatusToNormal();
+  render(); resetDeskStatusToNormal();
   await request("dismiss_visitor");
 }
 
 function selectRoom(roomObj) {
   normalizeRoomBgMap();
   const curId = state.petId || "mumu";
-  state.roomBg = roomObj.id;
-  state.roomBgMap[curId] = roomObj.id;
+  state.roomBg = roomObj.id; state.roomBgMap[curId] = roomObj.id;
   if (roomObj.id === "day" || roomObj.id === "night") {
     autoTimeRoomEnabled = true;
     try { localStorage.setItem(AUTO_TIME_ROOM_STORAGE_KEY, "1"); } catch (e) {}
   }
-  saveLocalState();
-  render();
-  syncRoomWithClock();
+  saveLocalState(); render(); syncRoomWithClock();
   toast(t("msg.roomSwitched"));
   request("select_room", { roomBg: roomObj.id });
 }
@@ -2023,15 +1730,13 @@ function selectRoom(roomObj) {
 function renderPetSelector() {
   const box = $("petSelectorList");
   if (!box) return;
-  box.style.display = "grid";
-  box.innerHTML = "";
+  box.style.display = "grid"; box.innerHTML = "";
   petList.forEach(pet => {
     const active = state.petId === pet.id;
     const savedName = state.petNames[pet.id] || pet.name;
     const aff = Number(state.affinities?.[pet.id] ?? (active ? state.affinity : 0) ?? 0);
     const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "pet-pick-btn" + (active ? " active" : "");
+    btn.type = "button"; btn.className = "pet-pick-btn" + (active ? " active" : "");
     btn.innerHTML = `<span>${savedName}</span><span class="tag">${active ? `♡ ${aff}%` : `♡ ${aff}% · ${t("ui.switchTag")}`}</span>`;
     btn.onclick = () => selectPet(pet);
     box.appendChild(btn);
@@ -2041,52 +1746,29 @@ function renderPetSelector() {
 function renderInviteControls() {
   const box = $("inviteControls");
   if (!box) return;
-  box.style.display = "flex";
-  box.innerHTML = "";
-
+  box.style.display = "flex"; box.innerHTML = "";
   const friend = petList.find(p => p.id !== state.petId);
   if (!friend) return;
-
   const friendName = state.petNames[friend.id] || friend.name;
   const isVisiting = state.visitorId === friend.id;
-
   const inviteBtn = document.createElement("button");
-  inviteBtn.type = "button";
-  inviteBtn.className = "invite-btn" + (isVisiting ? " visiting" : "");
+  inviteBtn.type = "button"; inviteBtn.className = "invite-btn" + (isVisiting ? " visiting" : "");
   inviteBtn.innerHTML = `<span>${t("ui.inviteBtn", { name: friendName })}</span><span>${isVisiting ? t("ui.visiting") : t("ui.inviteAction")}</span>`;
-  inviteBtn.onclick = () => {
-    if (isVisiting) {
-      $("visitorWrap")?.click();
-    } else {
-      inviteFriend(friend.id);
-    }
-  };
+  inviteBtn.onclick = () => (isVisiting ? $("visitorWrap")?.click() : inviteFriend(friend.id));
   box.appendChild(inviteBtn);
-
   if (isVisiting) {
     const leaveBtn = document.createElement("button");
-    leaveBtn.type = "button";
-    leaveBtn.className = "invite-leave-btn";
-    leaveBtn.textContent = t("ui.dismissBtn");
-    leaveBtn.onclick = dismissVisitor;
+    leaveBtn.type = "button"; leaveBtn.className = "invite-leave-btn";
+    leaveBtn.textContent = t("ui.dismissBtn"); leaveBtn.onclick = dismissVisitor;
     box.appendChild(leaveBtn);
   }
 }
 
 function renderVisitor() {
-  const vWrap = $("visitorWrap");
-  const vImg = $("visitorImage");
-  const vName = $("visitorNameDisplay");
+  const vWrap = $("visitorWrap"), vImg = $("visitorImage"), vName = $("visitorNameDisplay");
   if (!vWrap || !vImg || !vName) return;
-
-  const guestId = state.visitorId || "";
-  const preset = petList.find(p => p.id === guestId);
-
-  if (!guestId || !preset || guestId === state.petId) {
-    vWrap.classList.remove("active");
-    return;
-  }
-
+  const guestId = state.visitorId || "", preset = petList.find(p => p.id === guestId);
+  if (!guestId || !preset || guestId === state.petId) { vWrap.classList.remove("active"); return; }
   vWrap.classList.add("active");
   vName.textContent = state.petNames[guestId] || preset.name;
   applyVisitorWalkGif();
@@ -2095,21 +1777,17 @@ function renderVisitor() {
 function renderRoomSelector() {
   const box = $("roomSelectorList");
   if (!box) return;
-  box.style.display = "grid";
-  box.innerHTML = "";
+  box.style.display = "grid"; box.innerHTML = "";
   roomList.forEach(room => {
     const active = state.roomBg === room.id;
     const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "pet-pick-btn" + (active ? " active" : "");
+    btn.type = "button"; btn.className = "pet-pick-btn" + (active ? " active" : "");
     btn.innerHTML = `<span>${t("rooms." + room.id)}</span><span class="tag">${active ? t("ui.inUse") : t("ui.apply")}</span>`;
     btn.onclick = () => selectRoom(room);
     box.appendChild(btn);
   });
-
   const syncBtn = document.createElement("button");
-  syncBtn.type = "button";
-  syncBtn.className = "pet-pick-btn" + (autoTimeRoomEnabled ? " active" : "");
+  syncBtn.type = "button"; syncBtn.className = "pet-pick-btn" + (autoTimeRoomEnabled ? " active" : "");
   syncBtn.style.gridColumn = "1 / -1";
   syncBtn.innerHTML = `<span>${autoTimeRoomEnabled ? t("timeSyncOn") : t("timeSyncOff")}</span><span class="tag">06:00 / 17:00</span>`;
   syncBtn.onclick = toggleAutoTimeRoom;
@@ -2129,9 +1807,7 @@ function render() {
     if ($("petNameDisplay")) $("petNameDisplay").textContent = state.petName;
     if ($("petCardName")) $("petCardName").textContent = state.petName;
     const nameInput = document.querySelector('input[name="pet_name"]');
-    if (nameInput && document.activeElement !== nameInput) {
-      nameInput.value = state.petName;
-    }
+    if (nameInput && document.activeElement !== nameInput) nameInput.value = state.petName;
 
     ["hunger", "happiness", "energy"].forEach(k => {
       if ($(k + "Bar")) $(k + "Bar").style.width = clampStat(state[k]) + "%";
@@ -2140,27 +1816,23 @@ function render() {
     if ($("affinityBar")) $("affinityBar").style.width = clampStat(curAff) + "%";
     if ($("affinityValue")) $("affinityValue").textContent = clampStat(curAff) + "%";
     if ($("affinityRank")) $("affinityRank").textContent = getAffinityRank(curAff);
-
     if ($("moodTag")) $("moodTag").textContent = state.happiness > 65 ? t("mood.good") : state.happiness > 35 ? t("mood.normal") : t("mood.low");
-    if (!isBusyAction && !isDeskReplacing && !isLimuGameActive && !isDraggingPet && !isMutualInteracting) {
-      resetDeskStatusToNormal();
-    }
 
-    const isCustomRoom = (state.roomBg && state.roomBg !== "default");
+    if (!isBusyAction && !isDeskReplacing && !isLimuGameActive && !isDraggingPet && !isMutualInteracting) resetDeskStatusToNormal();
+
+    const isCustomRoom = Boolean(state.roomBg && state.roomBg !== "default");
     const scene = $("roomScene");
-    if (scene) {
-      scene.className = "room-scene " + [state.theme, state.floor, isCustomRoom ? "custom-room" : ""].filter(Boolean).join(" ");
-    }
+    if (scene) scene.className = "room-scene " + [state.theme, state.floor, isCustomRoom ? "custom-room" : ""].filter(Boolean).join(" ");
 
     const petEl = $("pet");
     if (petEl) {
       petEl.querySelector(".hat")?.remove();
       if (state.hat) {
         const hat = document.createElement("span");
-        hat.className = "hat";
-        hat.textContent = state.hat;
+        hat.className = "hat"; hat.textContent = state.hat;
         petEl.append(hat);
       }
+      petEl.classList.toggle("sleeping", !isBusyAction && isPetDrowsy());
     }
     setRoomBg();
     updateDeskImage();
@@ -2186,19 +1858,13 @@ function showTab(tab) {
     const equipped = (item.type === "theme" && state.theme === item.value) ||
                      (item.type === "floor" && state.floor === item.value) ||
                      (item.type === "hat" && state.hat === item.value);
-
-    const itemName = t(`catalog.${item.id}.name`);
-    const itemDesc = t(`catalog.${item.id}.desc`);
-
     const card = document.createElement("div");
     card.className = "item-card";
-    card.innerHTML = `<div class="item-visual">${item.visual}</div><strong>${itemName}</strong><small>${itemDesc}</small>`;
-
+    card.innerHTML = `<div class="item-visual">${item.visual}</div><strong>${t(`catalog.${item.id}.name`)}</strong><small>${t(`catalog.${item.id}.desc`)}</small>`;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = food ? `${item.price} ✦` : owned ? (equipped ? t("ui.inUse") : t("ui.apply")) : `${item.price} ✦`;
-    btn.disabled = (!owned && Number(state.coins || 0) < item.price);
-
+    btn.disabled = !owned && Number(state.coins || 0) < item.price;
     btn.onclick = async () => {
       if (await request("buy", { item })) {
         if (item.type === "food") {
@@ -2236,9 +1902,7 @@ function initPetGame() {
         const tabName = b.dataset.tab;
         if (!tabName) return;
         showTab(tabName);
-        if (b.classList.contains("text-button")) {
-          document.querySelector(".bottom-section")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+        if (b.classList.contains("text-button")) document.querySelector(".bottom-section")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     });
 
@@ -2263,12 +1927,8 @@ function initPetGame() {
         preparePetPointerDown(e.clientX, e.clientY);
       });
       petWrap.addEventListener("click", e => {
-        if (Date.now() < suppressNextPetClickUntil) return;
-        if (dragMovedDistance >= DRAG_THRESHOLD_PX) return;
-        if (tryOpenLimuGameFromPetClick()) {
-          e.stopPropagation();
-          e.preventDefault();
-        }
+        if (Date.now() < suppressNextPetClickUntil || dragMovedDistance >= DRAG_THRESHOLD_PX) return;
+        if (tryOpenLimuGameFromPetClick()) { e.stopPropagation(); e.preventDefault(); }
       });
     }
 
@@ -2282,108 +1942,71 @@ function initPetGame() {
       if (!isPointerDownOnPet) return;
       const shouldPet = finishPetPointer();
       if (shouldPet && Date.now() >= suppressNextPetClickUntil) {
-        if (canOpenLimuGameOnClick()) {
-          openGuessModal();
-        } else {
-          performPetAction();
-        }
+        if (canOpenLimuGameOnClick()) openGuessModal();
+        else performPetAction();
       }
     });
 
-    document.addEventListener("pointercancel", () => {
-      if (!isPointerDownOnPet) return;
-      finishPetPointer();
+    document.addEventListener("pointercancel", finishPetPointer);
+
+    [$("petImage"), $("pet")].forEach(el => {
+      if (!el) return;
+      if (el.id === "petImage") el.style.pointerEvents = "auto";
+      el.addEventListener("click", e => {
+        if (Date.now() < suppressNextPetClickUntil || dragMovedDistance >= DRAG_THRESHOLD_PX) return;
+        if (tryOpenLimuGameFromPetClick()) { e.stopPropagation(); e.preventDefault(); }
+      });
     });
 
-    const petImgEl = $("petImage");
-    if (petImgEl) {
-      petImgEl.style.pointerEvents = "auto";
-      petImgEl.addEventListener("click", e => {
-        if (Date.now() < suppressNextPetClickUntil) return;
-        if (dragMovedDistance >= DRAG_THRESHOLD_PX) return;
-        if (tryOpenLimuGameFromPetClick()) {
-          e.stopPropagation();
-          e.preventDefault();
-        }
-      });
-    }
+    $("pet")?.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (canOpenLimuGameOnClick()) openGuessModal();
+        else performPetAction();
+      }
+    });
 
-    const petEl = $("pet");
-    if (petEl) {
-      petEl.addEventListener("click", e => {
-        if (Date.now() < suppressNextPetClickUntil) return;
-        if (dragMovedDistance >= DRAG_THRESHOLD_PX) return;
-        if (tryOpenLimuGameFromPetClick()) {
-          e.stopPropagation();
-          e.preventDefault();
-        }
-      });
-      petEl.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          if (canOpenLimuGameOnClick()) {
-            openGuessModal();
-            return;
-          }
-          performPetAction();
-        }
-      });
-    }
+    $("visitorWrap")?.addEventListener("click", async () => {
+      if (!state.visitorId) return;
+      const lines = t("status.visitorLines");
+      if ($("visitorBubble") && Array.isArray(lines)) $("visitorBubble").textContent = lines[Math.floor(Math.random() * lines.length)];
+      clearTimeout(visitorBubbleTimer);
+      visitorBubbleTimer = setTimeout(() => { if ($("visitorBubble")) $("visitorBubble").textContent = t("status.visitorDefault"); }, 2500);
+      await request("interact_visitor");
+    });
 
-    if ($("visitorWrap")) {
-      $("visitorWrap").addEventListener("click", async () => {
-        if (!state.visitorId) return;
-        const lines = t("status.visitorLines");
-        if ($("visitorBubble") && Array.isArray(lines)) {
-          $("visitorBubble").textContent = lines[Math.floor(Math.random() * lines.length)];
-        }
-        clearTimeout(visitorBubbleTimer);
-        visitorBubbleTimer = setTimeout(() => {
-          if ($("visitorBubble")) $("visitorBubble").textContent = t("status.visitorDefault");
-        }, 2500);
-        await request("interact_visitor");
-      });
-    }
+    if ($("feedBtn")) $("feedBtn").onclick = async () => {
+      if (await request("feed")) {
+        setPetImage("eat", 1600);
+        if ($("speechBubble")) $("speechBubble").textContent = t("status.eating");
+        setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1600);
+      }
+    };
 
-    if ($("feedBtn")) {
-      $("feedBtn").onclick = async () => {
-        if (await request("feed")) {
-          setPetImage("eat", 1600);
-          if ($("speechBubble")) $("speechBubble").textContent = t("status.eating");
-          setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1600);
-        }
-      };
-    }
+    if ($("waterBtn")) $("waterBtn").onclick = async () => {
+      if (await request("water")) {
+        setPetImage("drink", 1400);
+        if ($("speechBubble")) $("speechBubble").textContent = t("status.drinking");
+        setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1400);
+      }
+    };
 
-    if ($("waterBtn")) {
-      $("waterBtn").onclick = async () => {
-        if (await request("water")) {
-          setPetImage("drink", 1400);
-          if ($("speechBubble")) $("speechBubble").textContent = t("status.drinking");
-          setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1400);
-        }
-      };
-    }
-
-    if ($("restBtn")) {
-      $("restBtn").onclick = async () => {
-        if (await request("rest")) {
-          setPetImage("sleep", 3000);
-          $("pet")?.classList.add("sleeping");
-          if ($("speechBubble")) $("speechBubble").textContent = t("status.sleeping");
-          setTimeout(() => {
-            $("pet")?.classList.remove("sleeping");
-            if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal();
-          }, 3000);
-        }
-      };
-    }
+    if ($("restBtn")) $("restBtn").onclick = async () => {
+      if (await request("rest")) {
+        setPetImage("sleep", 3000);
+        $("pet")?.classList.add("sleeping");
+        if ($("speechBubble")) $("speechBubble").textContent = t("status.sleeping");
+        setTimeout(() => {
+          $("pet")?.classList.remove("sleeping");
+          if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal();
+        }, 3000);
+      }
+    };
 
     if ($("guessCloseBtn")) $("guessCloseBtn").onclick = closeGuessModal;
     if ($("guessBox1")) $("guessBox1").onclick = () => handleGuessPick(1);
     if ($("guessBox2")) $("guessBox2").onclick = () => handleGuessPick(2);
     if ($("guessReplayBtn")) $("guessReplayBtn").onclick = openGuessModal;
-
     if ($("dailyBtn")) $("dailyBtn").onclick = () => request("daily");
     if ($("randomRoomBtn")) $("randomRoomBtn").onclick = () => request("random");
 
@@ -2397,7 +2020,6 @@ function initPetGame() {
     render();
     syncRoomWithClock({ announceChange: false });
     showTab("decorate");
-
     checkLimuHourlyGame();
     pickNextWalkTarget();
     if (state.visitorId) pickNextVisitorTarget();
@@ -2407,20 +2029,8 @@ function initPetGame() {
   }
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initPetGame);
-} else {
-  initPetGame();
-}
-// 擋掉對所有 <img> 的右鍵選單與拖曳事件
-document.addEventListener("contextmenu", (e) => {
-  if (e.target.tagName === "IMG") {
-    e.preventDefault();
-  }
-});
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPetGame);
+else initPetGame();
 
-document.addEventListener("dragstart", (e) => {
-  if (e.target.tagName === "IMG") {
-    e.preventDefault();
-  }
-});
+document.addEventListener("contextmenu", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
