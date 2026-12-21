@@ -2,6 +2,7 @@
 
 const STORAGE_KEY_1 = "my_little_space_pet_state_v1";
 const LANG_STORAGE_KEY = "my_little_space_lang_v1";
+const AUTO_TIME_ROOM_STORAGE_KEY = "my_little_space_auto_time_room_v1";
 
 const I18N = {
   "zh-TW": {
@@ -17,6 +18,31 @@ const I18N = {
       garden: "花園房間",
       red: "紅色房間",
       pink: "粉色房間"
+    },
+    timeSyncOn: "跟隨時間：開",
+    timeSyncOff: "跟隨時間：關",
+    timeSyncSwitchedRoom: "已依目前時間切換為{room}",
+    timeDialogue: {
+      morning: [
+        "早安，窗外剛亮起來。",
+        "晨光落在窗台上了。",
+        "新的一天，先伸個懶腰。"
+      ],
+      afternoon: [
+        "午後陽光挺暖的。",
+        "窗外的雲走得很慢。",
+        "待在這裡剛剛好。"
+      ],
+      evening: [
+        "天色暗下來了。",
+        "傍晚的風安安靜靜的。",
+        "差不多該把燈打開了。"
+      ],
+      night: [
+        "窗外有星星了。",
+        "夜裡很安靜，慢慢來。",
+        "晚安，想靠著窗邊發呆。"
+      ]
     },
     catalog: {
       lavender: { name: "淡紫牆面", desc: "牆色切換" },
@@ -160,6 +186,31 @@ const I18N = {
       red: "Red Room",
       pink: "Pink Room"
     },
+    timeSyncOn: "Time Sync: ON",
+    timeSyncOff: "Time Sync: OFF",
+    timeSyncSwitchedRoom: "Switched to {room} for current time",
+    timeDialogue: {
+      morning: [
+        "Morning—light is creeping in.",
+        "Sunbeams on the windowsill.",
+        "A slow stretch to start the day."
+      ],
+      afternoon: [
+        "Nice warm afternoon light.",
+        "Clouds are drifting slowly.",
+        "Feels just right in here."
+      ],
+      evening: [
+        "Sky is turning soft dusk.",
+        "Evening breeze is quiet.",
+        "Time for a cozy lamp."
+      ],
+      night: [
+        "Stars are out past the glass.",
+        "Quiet night, take it easy.",
+        "Goodnight by the window."
+      ]
+    },
     catalog: {
       lavender: { name: "Lavender Wall", desc: "Wall color" },
       peach: { name: "Cream Peach Wall", desc: "Wall color" },
@@ -302,6 +353,31 @@ const I18N = {
       red: "赤い部屋",
       pink: "ピンクの部屋"
     },
+    timeSyncOn: "時間連動：ON",
+    timeSyncOff: "時間連動：OFF",
+    timeSyncSwitchedRoom: "現在の時間に合わせて{room}に切り替えました",
+    timeDialogue: {
+      morning: [
+        "おはよう、窓の外が明るくなったよ。",
+        "窓辺に朝日が差してる。",
+        "まずはゆっくり伸びをしよう。"
+      ],
+      afternoon: [
+        "午後の日差しがあたたかいね。",
+        "雲がゆっくり流れてる。",
+        "ここが一番落ち着く。"
+      ],
+      evening: [
+        "空が夕暮れ色に染まってきた。",
+        "夕方の風が静かだね。",
+        "そろそろ明かりをつけようか。"
+      ],
+      night: [
+        "窓の向こうに星が出てるよ。",
+        "夜は静かでいいね。",
+        "おやすみ、窓辺でぼーっとしよう。"
+      ]
+    },
     catalog: {
       lavender: { name: "ラベンダー壁", desc: "壁紙変更" },
       peach: { name: "クリーム壁", desc: "壁紙変更" },
@@ -443,7 +519,19 @@ function getInitialLang() {
   return "zh-TW";
 }
 
+function getInitialAutoTimeRoom() {
+  try {
+    const saved = localStorage.getItem(AUTO_TIME_ROOM_STORAGE_KEY);
+    if (saved === "0" || saved === "false") return false;
+  } catch (e) {}
+  return true;
+}
+
 let currentLang = getInitialLang();
+let autoTimeRoomEnabled = getInitialAutoTimeRoom();
+let lastTimePeriod = "";
+let timeDialogueTimer = null;
+let lastTimeDialogueAt = 0;
 const originalDomTexts = new WeakMap();
 
 function t(path, vars = {}) {
@@ -462,6 +550,20 @@ function t(path, vars = {}) {
   }
   if (typeof val !== "string") return val ?? path;
   return val.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
+}
+
+function getTimeContext(date = new Date()) {
+  const hour = date.getHours();
+  if (hour >= 6 && hour < 11) {
+    return { period: "morning", room: "day", label: "06:00–10:59" };
+  }
+  if (hour >= 11 && hour < 17) {
+    return { period: "afternoon", room: "day", label: "11:00–16:59" };
+  }
+  if (hour >= 17 && hour < 20) {
+    return { period: "evening", room: "night", label: "17:00–19:59" };
+  }
+  return { period: "night", room: "night", label: "20:00–05:59" };
 }
 
 function formatDateLabel() {
@@ -1051,6 +1153,83 @@ function resetDeskStatusToNormal() {
   if ($("roomMessage")) $("roomMessage").textContent = normalText;
 }
 
+function triggerTimeDialogue(force = false) {
+  if (!force && (isBusyAction || isDeskReplacing || isLimuGameActive || isDraggingPet || isMutualInteracting)) return;
+  const now = Date.now();
+  if (!force && now - lastTimeDialogueAt < 180000) return;
+
+  const { period } = getTimeContext();
+  const lines = t(`timeDialogue.${period}`);
+  if (!Array.isArray(lines) || !lines.length) return;
+
+  const line = lines[Math.floor(Math.random() * lines.length)];
+  lastTimeDialogueAt = now;
+
+  if ($("speechBubble")) $("speechBubble").textContent = line;
+  if ($("roomMessage")) $("roomMessage").textContent = line;
+
+  clearTimeout(timeDialogueTimer);
+  timeDialogueTimer = setTimeout(() => {
+    resetDeskStatusToNormal();
+  }, 4500);
+}
+
+function syncRoomWithClock({ announceChange = false } = {}) {
+  const ctx = getTimeContext();
+  const scene = $("roomScene");
+  if (scene) {
+    scene.dataset.timePeriod = ctx.period;
+  }
+  const badge = $("roomTimeBadge");
+  if (badge) {
+    badge.textContent = ctx.label;
+  }
+
+  const periodChanged = lastTimePeriod && lastTimePeriod !== ctx.period;
+  lastTimePeriod = ctx.period;
+
+  normalizeRoomBgMap();
+  const curId = state.petId || "mumu";
+  const currentRoom = state.roomBg || "default";
+
+  if (autoTimeRoomEnabled && (currentRoom === "day" || currentRoom === "night") && currentRoom !== ctx.room) {
+    state.roomBg = ctx.room;
+    state.roomBgMap[curId] = ctx.room;
+    saveLocalState();
+    setRoomBg();
+    renderRoomSelector();
+    if (announceChange || periodChanged) {
+      toast(t("timeSyncSwitchedRoom", { room: t("rooms." + ctx.room) }));
+    }
+  }
+
+  if (periodChanged) {
+    triggerTimeDialogue(true);
+  }
+}
+
+function toggleAutoTimeRoom() {
+  autoTimeRoomEnabled = !autoTimeRoomEnabled;
+  try {
+    localStorage.setItem(AUTO_TIME_ROOM_STORAGE_KEY, autoTimeRoomEnabled ? "1" : "0");
+  } catch (e) {}
+
+  if (autoTimeRoomEnabled) {
+    const ctx = getTimeContext();
+    const curId = state.petId || "mumu";
+    if (state.roomBg === "day" || state.roomBg === "night") {
+      state.roomBg = ctx.room;
+      state.roomBgMap[curId] = ctx.room;
+      saveLocalState();
+    }
+    syncRoomWithClock({ announceChange: true });
+    toast(t("timeSyncOn"));
+  } else {
+    toast(t("timeSyncOff"));
+  }
+  renderRoomSelector();
+}
+
 function setImgWithFallback(imgEl, candidates, fallbackSrc) {
   if (!imgEl || !candidates.length) return;
   let idx = 0;
@@ -1260,6 +1439,7 @@ function enterMoveMode() {
   clearTimeout(walkPauseTimer);
   clearTimeout(petImageTimer);
   clearTimeout(mutualInteractTimer);
+  clearTimeout(timeDialogueTimer);
   $("pet")?.classList.remove("petted", "sleeping");
 
   wrap.classList.add("dragging");
@@ -1682,9 +1862,13 @@ function toast(msg) {
 
 function setRoomBg() {
   const bgImg = $("roomBgImg");
-  if (!bgImg) return;
+  const scene = $("roomScene");
   normalizeRoomBgMap();
   const roomKey = state.roomBg || "default";
+  if (scene) {
+    scene.dataset.room = roomKey;
+  }
+  if (!bgImg) return;
 
   if (roomKey === "default") {
     bgImg.classList.remove("active");
@@ -1785,6 +1969,7 @@ function selectPet(petObj) {
   const img = $("petImage");
   if (img) img.dataset.currentSrc = "";
   render();
+  syncRoomWithClock();
   resetDeskStatusToNormal();
   checkLimuHourlyGame();
   toast(t("msg.petSwitched"));
@@ -1824,8 +2009,13 @@ function selectRoom(roomObj) {
   const curId = state.petId || "mumu";
   state.roomBg = roomObj.id;
   state.roomBgMap[curId] = roomObj.id;
+  if (roomObj.id === "day" || roomObj.id === "night") {
+    autoTimeRoomEnabled = true;
+    try { localStorage.setItem(AUTO_TIME_ROOM_STORAGE_KEY, "1"); } catch (e) {}
+  }
   saveLocalState();
   render();
+  syncRoomWithClock();
   toast(t("msg.roomSwitched"));
   request("select_room", { roomBg: roomObj.id });
 }
@@ -1916,6 +2106,14 @@ function renderRoomSelector() {
     btn.onclick = () => selectRoom(room);
     box.appendChild(btn);
   });
+
+  const syncBtn = document.createElement("button");
+  syncBtn.type = "button";
+  syncBtn.className = "pet-pick-btn" + (autoTimeRoomEnabled ? " active" : "");
+  syncBtn.style.gridColumn = "1 / -1";
+  syncBtn.innerHTML = `<span>${autoTimeRoomEnabled ? t("timeSyncOn") : t("timeSyncOff")}</span><span class="tag">06:00 / 17:00</span>`;
+  syncBtn.onclick = toggleAutoTimeRoom;
+  box.appendChild(syncBtn);
 }
 
 function render() {
@@ -2192,9 +2390,12 @@ function initPetGame() {
     setInterval(() => {
       request("tick");
       checkLimuHourlyGame();
+      syncRoomWithClock({ announceChange: true });
+      triggerTimeDialogue(false);
     }, 60000);
 
     render();
+    syncRoomWithClock({ announceChange: false });
     showTab("decorate");
 
     checkLimuHourlyGame();
