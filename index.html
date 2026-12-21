@@ -36,9 +36,27 @@
           <div><p class="eyebrow">MY ROOM</p><h2>房間</h2></div>
           <button class="icon-button" id="randomRoomBtn" type="button" title="隨機色調">✧</button>
         </div>
-        <div class="room-scene" id="roomScene">
+        <div class="room-scene" id="roomScene" data-room="default" data-time-period="day">
           <img class="room-bg-img" id="roomBgImg" src="" alt="房間布景">
           <div class="floor"></div>
+
+          <!-- 窗戶物件（預設 / 白天 / 夜晚房間顯示） -->
+          <div class="room-window" id="roomWindow" aria-hidden="true">
+            <div class="window-frame">
+              <div class="window-sky">
+                <span class="window-celestial"></span>
+                <span class="window-cloud c1"></span>
+                <span class="window-cloud c2"></span>
+                <span class="window-star s1"></span>
+                <span class="window-star s2"></span>
+                <span class="window-star s3"></span>
+                <span class="window-star s4"></span>
+              </div>
+              <div class="window-mullion-v"></div>
+              <div class="window-mullion-h"></div>
+            </div>
+            <div class="window-sill"></div>
+          </div>
 
           <!-- 右下角桌子物件 -->
           <div class="room-desk" id="roomDesk">
@@ -136,7 +154,7 @@
         <section class="panel pet-selector-card">
           <div class="panel-heading">
             <div><p class="eyebrow">ROOMS</p><h2>房間布景</h2></div>
-            <span class="tiny-sparkle">✦</span>
+            <span class="tiny-sparkle" id="roomTimeBadge">06:00–17:59</span>
           </div>
           <div class="pet-selector-list" id="roomSelectorList"></div>
         </section>
