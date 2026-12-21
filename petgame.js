@@ -1893,19 +1893,24 @@ function render() {
 
 function showTab(tab) {
   const targetTab = catalog[tab] ? tab : "decorate";
+  const container = $("tabContent");
+  if (!container) return;
+
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === targetTab));
   const grid = document.createElement("div");
   grid.className = "item-grid";
 
   catalog[targetTab].forEach(item => {
-    const owned = state.owned.includes(item.id);
+    const owned = Array.isArray(state.owned) && state.owned.includes(item.id);
     const food = ["food", "drink"].includes(item.type);
     const equipped = (item.type === "theme" && state.theme === item.value) ||
                      (item.type === "floor" && state.floor === item.value) ||
                      (item.type === "hat" && state.hat === item.value);
     const card = document.createElement("div");
     card.className = "item-card";
-    card.innerHTML = `<div class="item-visual">${item.visual}</div><strong>${t(`catalog.${item.id}.name`)}</strong><small>${t(`catalog.${item.id}.desc`)}</small>`;
+    const itemName = t(`catalog.${item.id}.name`) || item.id;
+    const itemDesc = t(`catalog.${item.id}.desc`) || "";
+    card.innerHTML = `<div class="item-visual">${item.visual}</div><strong>${itemName}</strong><small>${itemDesc}</small>`;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = food ? `${item.price} ✦` : owned ? (equipped ? t("ui.inUse") : t("ui.apply")) : `${item.price} ✦`;
@@ -1927,153 +1932,159 @@ function showTab(tab) {
     card.append(btn);
     grid.append(card);
   });
-  $("tabContent")?.replaceChildren(grid);
+  container.replaceChildren(grid);
 }
 
 let petGameInitialized = false;
 
+function runSafe(label, fn) {
+  try {
+    return fn();
+  } catch (err) {
+    console.error(`[petgame] ${label} error:`, err);
+    return undefined;
+  }
+}
+
 function initPetGame() {
   if (petGameInitialized) return;
   petGameInitialized = true;
-  try {
-    mountLanguageSwitcher();
-    applyStaticDomTranslations();
-    renderPetSelector();
-    renderInviteControls();
-    renderRoomSelector();
 
-    document.querySelectorAll(".tab,[data-tab]").forEach(b => {
-      b.addEventListener("click", () => {
-        const tabName = b.dataset.tab;
-        if (!tabName) return;
-        showTab(tabName);
-        if (b.classList.contains("text-button")) document.querySelector(".bottom-section")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      });
+  runSafe("mountLanguageSwitcher", mountLanguageSwitcher);
+  runSafe("applyStaticDomTranslations", applyStaticDomTranslations);
+  runSafe("renderPetSelector", renderPetSelector);
+  runSafe("renderInviteControls", renderInviteControls);
+  runSafe("renderRoomSelector", renderRoomSelector);
+
+  document.querySelectorAll(".tab,[data-tab]").forEach(b => {
+    b.addEventListener("click", () => {
+      const tabName = b.dataset.tab;
+      if (!tabName) return;
+      showTab(tabName);
+      if (b.classList.contains("text-button")) document.querySelector(".bottom-section")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
+  });
 
-    const renameForm = document.querySelector(".rename-form");
-    if (renameForm) {
-      renameForm.addEventListener("submit", e => {
-        e.preventDefault();
-        const input = renameForm.querySelector('input[name="pet_name"]');
-        if (input) request("rename", { name: input.value });
-      });
-    }
-
-    if ($("petBtn")) $("petBtn").onclick = performPetAction;
-
-    const petWrap = $("petWrap");
-    if (petWrap) {
-      petWrap.addEventListener("dragstart", e => e.preventDefault());
-      petWrap.addEventListener("pointerdown", e => {
-        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-        e.preventDefault();
-        try { petWrap.setPointerCapture?.(e.pointerId); } catch (_) {}
-        preparePetPointerDown(e.clientX, e.clientY);
-      });
-      petWrap.addEventListener("click", e => {
-        if (Date.now() < suppressNextPetClickUntil || dragMovedDistance >= DRAG_THRESHOLD_PX) return;
-        if (tryOpenLimuGameFromPetClick()) { e.stopPropagation(); e.preventDefault(); }
-      });
-    }
-
-    document.addEventListener("pointermove", e => {
-      if (!isPointerDownOnPet) return;
+  const renameForm = document.querySelector(".rename-form");
+  if (renameForm) {
+    renameForm.addEventListener("submit", e => {
       e.preventDefault();
-      updatePetPointerMove(e.clientX, e.clientY);
+      const input = renameForm.querySelector('input[name="pet_name"]');
+      if (input) request("rename", { name: input.value });
     });
-
-    document.addEventListener("pointerup", () => {
-      if (!isPointerDownOnPet) return;
-      const shouldPet = finishPetPointer();
-      if (shouldPet && Date.now() >= suppressNextPetClickUntil) {
-        if (canOpenLimuGameOnClick()) openGuessModal();
-        else performPetAction();
-      }
-    });
-
-    document.addEventListener("pointercancel", finishPetPointer);
-
-    [$("petImage"), $("pet")].forEach(el => {
-      if (!el) return;
-      if (el.id === "petImage") el.style.pointerEvents = "auto";
-      el.addEventListener("click", e => {
-        if (Date.now() < suppressNextPetClickUntil || dragMovedDistance >= DRAG_THRESHOLD_PX) return;
-        if (tryOpenLimuGameFromPetClick()) { e.stopPropagation(); e.preventDefault(); }
-      });
-    });
-
-    $("pet")?.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (canOpenLimuGameOnClick()) openGuessModal();
-        else performPetAction();
-      }
-    });
-
-    $("visitorWrap")?.addEventListener("click", async () => {
-      if (!state.visitorId) return;
-      const lines = t("status.visitorLines");
-      if ($("visitorBubble") && Array.isArray(lines)) $("visitorBubble").textContent = lines[Math.floor(Math.random() * lines.length)];
-      clearTimeout(visitorBubbleTimer);
-      visitorBubbleTimer = setTimeout(() => { if ($("visitorBubble")) $("visitorBubble").textContent = t("status.visitorDefault"); }, 2500);
-      await request("interact_visitor");
-    });
-
-    if ($("feedBtn")) $("feedBtn").onclick = async () => {
-      if (await request("feed")) {
-        setPetImage("eat", 1600);
-        if ($("speechBubble")) $("speechBubble").textContent = t("status.eating");
-        setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1600);
-      }
-    };
-
-    if ($("waterBtn")) $("waterBtn").onclick = async () => {
-      if (await request("water")) {
-        setPetImage("drink", 1400);
-        if ($("speechBubble")) $("speechBubble").textContent = t("status.drinking");
-        setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1400);
-      }
-    };
-
-    if ($("restBtn")) $("restBtn").onclick = async () => {
-      if (await request("rest")) {
-        $("pet")?.classList.remove("drowsy");
-        $("petWrap")?.classList.remove("drowsy");
-        $("pet")?.classList.add("sleeping");
-        setPetImage("sleep", 3000);
-        if ($("speechBubble")) $("speechBubble").textContent = t("status.sleeping");
-        setTimeout(() => {
-          $("pet")?.classList.remove("sleeping");
-          if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal();
-        }, 3000);
-      }
-    };
-
-    if ($("guessCloseBtn")) $("guessCloseBtn").onclick = closeGuessModal;
-    if ($("guessBox1")) $("guessBox1").onclick = () => handleGuessPick(1);
-    if ($("guessBox2")) $("guessBox2").onclick = () => handleGuessPick(2);
-    if ($("guessReplayBtn")) $("guessReplayBtn").onclick = openGuessModal;
-    if ($("dailyBtn")) $("dailyBtn").onclick = () => request("daily");
-    if ($("randomRoomBtn")) $("randomRoomBtn").onclick = () => request("random");
-
-    setInterval(() => {
-      request("tick");
-      checkLimuHourlyGame();
-      syncRoomWithClock({ announceChange: true });
-      triggerTimeDialogue(false);
-    }, 60000);
-
-    render();
-    syncRoomWithClock({ announceChange: false });
-    showTab("decorate");
-    checkLimuHourlyGame();
-    if (!isPetDrowsy()) pickNextWalkTarget();
-    if (state.visitorId) pickNextVisitorTarget();
-    requestAnimationFrame(walkLoop);
-  } catch (err) {
-    console.error("initPetGame error:", err);
   }
+
+  if ($("petBtn")) $("petBtn").onclick = performPetAction;
+
+  const petWrap = $("petWrap");
+  if (petWrap) {
+    petWrap.addEventListener("dragstart", e => e.preventDefault());
+    petWrap.addEventListener("pointerdown", e => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      try { petWrap.setPointerCapture?.(e.pointerId); } catch (_) {}
+      preparePetPointerDown(e.clientX, e.clientY);
+    });
+    petWrap.addEventListener("click", e => {
+      if (Date.now() < suppressNextPetClickUntil || dragMovedDistance >= DRAG_THRESHOLD_PX) return;
+      if (tryOpenLimuGameFromPetClick()) { e.stopPropagation(); e.preventDefault(); }
+    });
+  }
+
+  document.addEventListener("pointermove", e => {
+    if (!isPointerDownOnPet) return;
+    e.preventDefault();
+    updatePetPointerMove(e.clientX, e.clientY);
+  });
+
+  document.addEventListener("pointerup", () => {
+    if (!isPointerDownOnPet) return;
+    const shouldPet = finishPetPointer();
+    if (shouldPet && Date.now() >= suppressNextPetClickUntil) {
+      if (canOpenLimuGameOnClick()) openGuessModal();
+      else performPetAction();
+    }
+  });
+
+  document.addEventListener("pointercancel", finishPetPointer);
+
+  [$("petImage"), $("pet")].forEach(el => {
+    if (!el) return;
+    if (el.id === "petImage") el.style.pointerEvents = "auto";
+    el.addEventListener("click", e => {
+      if (Date.now() < suppressNextPetClickUntil || dragMovedDistance >= DRAG_THRESHOLD_PX) return;
+      if (tryOpenLimuGameFromPetClick()) { e.stopPropagation(); e.preventDefault(); }
+    });
+  });
+
+  $("pet")?.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (canOpenLimuGameOnClick()) openGuessModal();
+      else performPetAction();
+    }
+  });
+
+  $("visitorWrap")?.addEventListener("click", async () => {
+    if (!state.visitorId) return;
+    const lines = t("status.visitorLines");
+    if ($("visitorBubble") && Array.isArray(lines)) $("visitorBubble").textContent = lines[Math.floor(Math.random() * lines.length)];
+    clearTimeout(visitorBubbleTimer);
+    visitorBubbleTimer = setTimeout(() => { if ($("visitorBubble")) $("visitorBubble").textContent = t("status.visitorDefault"); }, 2500);
+    await request("interact_visitor");
+  });
+
+  if ($("feedBtn")) $("feedBtn").onclick = async () => {
+    if (await request("feed")) {
+      setPetImage("eat", 1600);
+      if ($("speechBubble")) $("speechBubble").textContent = t("status.eating");
+      setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1600);
+    }
+  };
+
+  if ($("waterBtn")) $("waterBtn").onclick = async () => {
+    if (await request("water")) {
+      setPetImage("drink", 1400);
+      if ($("speechBubble")) $("speechBubble").textContent = t("status.drinking");
+      setTimeout(() => { if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal(); }, 1400);
+    }
+  };
+
+  if ($("restBtn")) $("restBtn").onclick = async () => {
+    if (await request("rest")) {
+      $("pet")?.classList.remove("drowsy");
+      $("petWrap")?.classList.remove("drowsy");
+      $("pet")?.classList.add("sleeping");
+      setPetImage("sleep", 3000);
+      if ($("speechBubble")) $("speechBubble").textContent = t("status.sleeping");
+      setTimeout(() => {
+        $("pet")?.classList.remove("sleeping");
+        if (!isDraggingPet && !isDeskReplacing && !isMutualInteracting) resetDeskStatusToNormal();
+      }, 3000);
+    }
+  };
+
+  if ($("guessCloseBtn")) $("guessCloseBtn").onclick = closeGuessModal;
+  if ($("guessBox1")) $("guessBox1").onclick = () => handleGuessPick(1);
+  if ($("guessBox2")) $("guessBox2").onclick = () => handleGuessPick(2);
+  if ($("guessReplayBtn")) $("guessReplayBtn").onclick = openGuessModal;
+  if ($("dailyBtn")) $("dailyBtn").onclick = () => request("daily");
+  if ($("randomRoomBtn")) $("randomRoomBtn").onclick = () => request("random");
+
+  setInterval(() => {
+    request("tick");
+    runSafe("checkLimuHourlyGame", checkLimuHourlyGame);
+    runSafe("syncRoomWithClock", () => syncRoomWithClock({ announceChange: true }));
+    runSafe("triggerTimeDialogue", () => triggerTimeDialogue(false));
+  }, 60000);
+
+  runSafe("render", render);
+  runSafe("syncRoomWithClock", () => syncRoomWithClock({ announceChange: false }));
+  runSafe("showTab", () => showTab("decorate"));
+  runSafe("checkLimuHourlyGame", checkLimuHourlyGame);
+  if (!isPetDrowsy()) runSafe("pickNextWalkTarget", pickNextWalkTarget);
+  if (state.visitorId) runSafe("pickNextVisitorTarget", pickNextVisitorTarget);
+  requestAnimationFrame(walkLoop);
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPetGame);
@@ -2081,4 +2092,3 @@ else initPetGame();
 
 document.addEventListener("contextmenu", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
 document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
-```[cite: 1]
