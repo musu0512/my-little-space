@@ -1099,6 +1099,26 @@ function buildPlushCandidates(charId, baseCandidates) {
       expanded.push(`images/pet/${charId}_plush_hungry.png`, `images/pet/${charId}plush_hungry.png`);
     } else if (c.includes("drowsy")) {
       expanded.push(`images/pet/${charId}_plush_drowsy.png`, `images/pet/${charId}plush_drowsy.png`);
+    } else if (c.includes("desk1")) {
+      expanded.push(
+        `images/pet/${charId}_plush_desk1.gif`,
+        `images/pet/${charId}_plush_desk1.png`,
+        `images/pet/${charId}plush_desk1.gif`,
+        `images/pet/${charId}plushdesk1.gif`
+      );
+    } else if (c.includes("desk2")) {
+      expanded.push(
+        `images/pet/${charId}_plush_desk2.gif`,
+        `images/pet/${charId}_plush_desk2.png`,
+        `images/pet/${charId}plush_desk2.gif`,
+        `images/pet/${charId}plushdesk2.gif`
+      );
+    } else if (c.includes("desk")) {
+      expanded.push(
+        `images/pet/${charId}_plush_desk.gif`,
+        `images/pet/${charId}_plush_desk.png`,
+        `images/pet/${charId}plush_desk.gif`
+      );
     }
   }
   return [...expanded, ...plushCandidates, ...baseCandidates];
@@ -1404,10 +1424,11 @@ function triggerDeskCollisionGif() {
 
   const prefix = state.petId || "mumu";
   const variant = Math.random() < 0.5 ? "desk1" : "desk2";
-  const candidates = buildPlushCandidates(prefix, [`images/pet/${prefix}${variant}.gif`]);
+  const candidates = buildPlushCandidates(prefix, [`images/pet/${prefix}${variant}.gif`, `images/pet/${prefix}_${variant}.gif`]);
   deskEl.classList.add("desk-hidden");
   petWrap.classList.add("hidden-for-desk");
   stageEl.classList.add("active");
+  stageImg.dataset.currentSrc = (isPlushBuffActive() ? "plush:" : "") + variant;
   setImgWithFallback(stageImg, candidates, DEFAULT_IMAGES.happy);
 
   if ($("speechBubble")) $("speechBubble").textContent = t("status.deskInUse");
@@ -1417,6 +1438,7 @@ function triggerDeskCollisionGif() {
   deskReplaceTimer = setTimeout(() => {
     stageEl.classList.remove("active");
     stageImg.removeAttribute("src");
+    stageImg.dataset.currentSrc = "";
     deskEl.classList.remove("desk-hidden");
     petWrap.classList.remove("hidden-for-desk");
     isDeskReplacing = false;
