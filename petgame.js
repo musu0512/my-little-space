@@ -1087,6 +1087,10 @@ function buildPlushCandidates(charId, baseCandidates) {
       expanded.push(`images/pet/${charId}_plush_interact.png`, `images/pet/${charId}plush_interact.png`);
     } else if (c.includes("move")) {
       expanded.push(`images/pet/${charId}_plush_move.png`, `images/pet/${charId}plush_move.png`);
+    } else if (c.includes("eat")) {
+      expanded.push(`images/pet/${charId}_plush_eat.gif`, `images/pet/${charId}_plush_eat.png`, `images/pet/${charId}plush_eat.gif`, `images/pet/${charId}plusheat.gif`);
+    } else if (c.includes("drink")) {
+      expanded.push(`images/pet/${charId}_plush_drink.gif`, `images/pet/${charId}_plush_drink.png`, `images/pet/${charId}plush_drink.gif`, `images/pet/${charId}plushdrink.gif`);
     } else if (c.includes("happy")) {
       expanded.push(`images/pet/${charId}_plush_happy.gif`, `images/pet/${charId}_plush_happy.png`, `images/pet/${charId}plush_happy.gif`);
     } else if (c.includes("sleep")) {
@@ -1685,13 +1689,14 @@ function setPetImage(type = "idle", duration = 0) {
   $("petWrap")?.classList.remove("hidden-for-desk");
 
   isBusyAction = true;
-  const baseCandidates = (type === "happy" || type === "eat")
-    ? [`images/pet/${prefix}${type}.gif`, `images/pet/${prefix}_${type}.png`]
+  const baseCandidates = (type === "happy" || type === "eat" || type === "drink")
+    ? [`images/pet/${prefix}${type}.gif`, `images/pet/${prefix}_${type}.gif`, `images/pet/${prefix}_${type}.png`]
     : [`images/pet/${prefix}_${type}.png`];
-  const candidates = type === "sleep"
+  const supportsPlush = ["eat", "drink", "happy", "sleep"].includes(type);
+  const candidates = supportsPlush
     ? buildPlushCandidates(prefix, baseCandidates)
     : baseCandidates;
-  img.dataset.currentSrc = (type === "sleep" && isPlushBuffActive() ? "plush:" : "") + baseCandidates[0];
+  img.dataset.currentSrc = (supportsPlush && isPlushBuffActive() ? "plush:" : "") + baseCandidates[0];
   setImgWithFallback(img, candidates, DEFAULT_IMAGES[type] || DEFAULT_IMAGES.idle);
 
   if (duration > 0) {
