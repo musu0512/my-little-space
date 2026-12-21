@@ -1542,3 +1542,18 @@ footer {
     flex-direction: column;
   }
 }
+/* 防止圖片被選取、拖曳存圖與手機長按跳出「儲存圖片」 */
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none; /* iOS Safari 長按選單 */
+}
+
+/* 房間內純裝飾圖片不接受滑鼠事件（避免右鍵點到） */
+.room-bg-img,
+.room-desk img,
+.desk-gif-stage img {
+  pointer-events: none;
+}
