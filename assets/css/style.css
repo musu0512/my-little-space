@@ -541,6 +541,15 @@ body {
   animation: none;
 }
 
+/* 打瞌睡時停止左右移動與上下浮動動畫 */
+.pet-wrap.drowsy,
+.pet-wrap.drowsy .pet-image-wrap,
+.pet-image-wrap.drowsy,
+.pet-image-wrap.drowsy .pet-image {
+  animation: none !important;
+  transform: none !important;
+}
+
 .pet-image {
   display: none;
   max-width: 100%;
@@ -1542,6 +1551,7 @@ footer {
     flex-direction: column;
   }
 }
+
 /* 防止圖片被選取、拖曳存圖與手機長按跳出「儲存圖片」 */
 img {
   -webkit-user-drag: none;
@@ -1557,3 +1567,4 @@ img {
 .desk-gif-stage img {
   pointer-events: none;
 }
+```[cite: 3]
