@@ -2412,3 +2412,15 @@ if (document.readyState === "loading") {
 } else {
   initPetGame();
 }
+// 擋掉對所有 <img> 的右鍵選單與拖曳事件
+document.addEventListener("contextmenu", (e) => {
+  if (e.target.tagName === "IMG") {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener("dragstart", (e) => {
+  if (e.target.tagName === "IMG") {
+    e.preventDefault();
+  }
+});
