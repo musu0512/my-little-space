@@ -25,8 +25,8 @@ const I18N = {
     timeSyncSwitchedRoom: "已依目前時間切換為{room}",
     timeDialogue: {
       morning: ["早安，窗外剛亮起來。", "晨光落在窗台上了。", "新的一天，先伸個懶腰。"],
-      afternoon: ["午後陽光挺暖的。", "窗外的雲走得很慢。", "待在這裡剛剛好。"],
-      evening: ["天色暗下來了。", "傍晚的風安安靜靜的。", "差不多該把燈打開了。"],
+      afternoon: ["午後陽光挺暖。", "窗外的雲走得很慢。", "待在這裡剛剛好。"],
+      evening: ["天色暗下來了。", "傍晚的風安安靜靜。", "差不多該把燈打開了。"],
       night: ["窗外有星星了。", "夜裡很安靜，慢慢來。", "晚安，想靠著窗邊發呆。"]
     },
     catalog: {
@@ -58,7 +58,7 @@ const I18N = {
       petting: "摸摸中♡",
       eating: "進食中",
       drinking: "已喝水",
-      sleeping: "休息中",
+      sleeping: "睡覺休息中",
       drowsy: "打瞌睡中…",
       hungry: "肚子餓了…",
       deskInUse: "桌子使用中",
@@ -97,7 +97,7 @@ const I18N = {
       notEnoughCoins: "金幣不足",
       fed: "餵食完成（好感度 +4）",
       watered: "已喝水（好感度 +2）",
-      rested: "休息完成（好感度 +3）",
+      rested: "睡覺休息完成（好感度 +3）",
       dailyClaimed: "今日已領取",
       dailyReward: "獲得 30 金幣與好感度 +6",
       limuStart: "Limu 想玩小遊戲！",
@@ -116,7 +116,7 @@ const I18N = {
       "#petBtn": "摸摸",
       "#feedBtn": "餵食",
       "#waterBtn": "喝水",
-      "#restBtn": "休息",
+      "#restBtn": "睡覺",
       "#guessCloseBtn": "×",
       "#guessReplayBtn": "再玩一次",
       '[data-tab="decorate"]': "房間色調",
@@ -198,7 +198,7 @@ const I18N = {
       petting: "Happy♡",
       eating: "Eating...",
       drinking: "Hydrated!",
-      sleeping: "Resting...",
+      sleeping: "Sleeping...",
       drowsy: "Dozing off…",
       hungry: "Hungry…",
       deskInUse: "Using the desk",
@@ -237,7 +237,7 @@ const I18N = {
       notEnoughCoins: "Not enough coins",
       fed: "Fed! (Affinity +4)",
       watered: "Drank water! (Affinity +2)",
-      rested: "Rested! (Affinity +3)",
+      rested: "Slept well! (Affinity +3)",
       dailyClaimed: "Already claimed today",
       dailyReward: "Got 30 coins & Affinity +6",
       limuStart: "Limu wants to play!",
@@ -256,7 +256,7 @@ const I18N = {
       "#petBtn": "Pet",
       "#feedBtn": "Feed",
       "#waterBtn": "Water",
-      "#restBtn": "Rest",
+      "#restBtn": "Sleep",
       "#guessCloseBtn": "×",
       "#guessReplayBtn": "Play Again",
       '[data-tab="decorate"]': "Room Colors",
@@ -338,7 +338,7 @@ const I18N = {
       petting: "なでなで中♡",
       eating: "もぐもぐ中",
       drinking: "お水ゴクゴク",
-      sleeping: "おやすみ中",
+      sleeping: "ぐっすり睡眠中",
       drowsy: "うとうと中…",
       hungry: "おなかすいた…",
       deskInUse: "デスク使用中",
@@ -377,7 +377,7 @@ const I18N = {
       notEnoughCoins: "コインが足りません",
       fed: "ごはん完了（好感度 +4）",
       watered: "お水を飲みました（好感度 +2）",
-      rested: "休憩完了（好感度 +3）",
+      rested: "ぐっすり眠れました（好感度 +3）",
       dailyClaimed: "本日は受取済みです",
       dailyReward: "30コインと好感度 +6 を獲得",
       limuStart: "Limu がミニゲームで遊びたがっています！",
@@ -396,7 +396,7 @@ const I18N = {
       "#petBtn": "なでる",
       "#feedBtn": "ごはん",
       "#waterBtn": "お水",
-      "#restBtn": "休憩",
+      "#restBtn": "睡眠",
       "#guessCloseBtn": "×",
       "#guessReplayBtn": "もう一度",
       '[data-tab="decorate"]': "部屋の色調",
@@ -617,7 +617,8 @@ const DEFAULT_IMAGES = {
   happy: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="110" rx="58" ry="52" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="65" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="65" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><path d="M73 105 Q80 96 87 105" fill="none" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M113 105 Q120 96 127 105" fill="none" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><ellipse cx="66" cy="116" rx="9" ry="6" fill="#e6a89c"/><ellipse cx="134" cy="116" rx="9" ry="6" fill="#e6a89c"/><path d="M92 114 Q100 126 108 114 Z" fill="#e6a89c" stroke="#343b35" stroke-width="3"/><text x="148" y="65" font-size="22" fill="#d48c84">♥</text></svg>`),
   eat: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="115" rx="60" ry="50" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="72" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="72" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="80" cy="108" r="5" fill="#343b35"/><circle cx="120" cy="108" r="5" fill="#343b35"/><circle cx="100" cy="122" r="8" fill="#e6a89c" stroke="#343b35" stroke-width="3"/><circle cx="100" cy="142" r="12" fill="#e06d6d"/><path d="M95 130 L100 125 L105 130" fill="none" stroke="#71856f" stroke-width="3"/></svg>`),
   drink: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="115" rx="60" ry="50" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="72" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="72" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="80" cy="108" r="5" fill="#343b35"/><circle cx="120" cy="108" r="5" fill="#343b35"/><circle cx="100" cy="122" r="7" fill="#e6a89c" stroke="#343b35" stroke-width="3"/><path d="M145 92 Q155 104 145 112 Q135 104 145 92 Z" fill="#8ec5e8" stroke="#343b35" stroke-width="2.5"/></svg>`),
-  sleep: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="122" rx="62" ry="46" fill="#f3f2ea" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="82" r="16" fill="#f3f2ea" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="82" r="16" fill="#f3f2ea" stroke="#343b35" stroke-width="4"/><path d="M73 116 L87 116" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M113 116 L127 116" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M95 126 Q100 130 105 126" fill="none" stroke="#343b35" stroke-width="3" stroke-linecap="round"/><text x="142" y="75" font-size="18" fill="#71856f" font-weight="bold">zZ</text></svg>`),
+  sleep: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="122" rx="62" ry="46" fill="#eef1f6" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="82" r="16" fill="#eef1f6" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="82" r="16" fill="#eef1f6" stroke="#343b35" stroke-width="4"/><path d="M73 116 L87 116" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M113 116 L127 116" stroke="#343b35" stroke-width="4" stroke-linecap="round"/><path d="M95 126 Q100 130 105 126" fill="none" stroke="#343b35" stroke-width="3" stroke-linecap="round"/><text x="142" y="75" font-size="18" fill="#5d7259" font-weight="bold">zZ</text></svg>`),
+  drowsy: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="122" rx="60" ry="46" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="82" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="82" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><path d="M74 114 Q80 120 86 114" fill="none" stroke="#343b35" stroke-width="3.5" stroke-linecap="round"/><path d="M114 114 Q120 120 126 114" fill="none" stroke="#343b35" stroke-width="3.5" stroke-linecap="round"/><text x="144" y="74" font-size="16" fill="#8fa08c">...</text></svg>`),
   hungry: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="118" rx="58" ry="50" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="62" cy="74" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="138" cy="74" r="16" fill="#fffefa" stroke="#343b35" stroke-width="4"/><circle cx="80" cy="110" r="5" fill="#343b35"/><circle cx="120" cy="110" r="5" fill="#343b35"/><path d="M92 128 Q100 120 108 128" fill="none" stroke="#343b35" stroke-width="3.5" stroke-linecap="round"/><text x="145" y="70" font-size="18" fill="#b47b6a">?</text></svg>`)
 };
 
@@ -1133,20 +1134,21 @@ function applyWalkGif() {
   const plushTag = isPlushBuffActive() ? "plush:" : "";
 
   if (isPetDrowsy()) {
-    petEl?.classList.add("sleeping");
-    const candidates = buildPlushCandidates(prefix, [
-      `images/pet/${prefix}_sleep.png`,
-      `images/pet/${prefix}sleep.gif`,
+    petEl?.classList.add("drowsy");
+    petEl?.classList.remove("sleeping");
+    const candidates = [
+      `images/pet/${prefix}_drowsy.png`,
+      `images/pet/${prefix}drowsy.gif`,
       `images/pet/${prefix}_idle.png`
-    ]);
-    const key = plushTag + "drowsy";
+    ];
+    const key = "drowsy:" + prefix;
     if (img.dataset.currentSrc !== key) {
       img.dataset.currentSrc = key;
-      setImgWithFallback(img, candidates, DEFAULT_IMAGES.sleep);
+      setImgWithFallback(img, candidates, DEFAULT_IMAGES.drowsy);
     }
     return;
   }
-  petEl?.classList.remove("sleeping");
+  petEl?.classList.remove("drowsy");
 
   if (isPetHungry()) {
     const candidates = buildPlushCandidates(prefix, [
@@ -1293,7 +1295,7 @@ function enterMoveMode() {
   clearTimeout(petImageTimer);
   clearTimeout(mutualInteractTimer);
   clearTimeout(timeDialogueTimer);
-  $("pet")?.classList.remove("petted", "sleeping");
+  $("pet")?.classList.remove("petted", "sleeping", "drowsy");
   wrap.classList.add("dragging");
   applyDragMoveImage();
   if (state.visitorId && $("visitorImage")) {
@@ -1489,7 +1491,7 @@ async function handleGuessPick(chosenBox) {
     setImgWithFallback(chosenImg, ["images/game/plush.png", "images/game/correct.png", "images/pet/correct.png"], DEFAULT_IMAGES.happy);
   } else {
     if (titleEl) titleEl.textContent = t("ui.guessLose");
-    setImgWithFallback(chosenImg, ["images/game/wrong.png", "images/pet/wrong.png"], DEFAULT_IMAGES.sleep);
+    setImgWithFallback(chosenImg, ["images/game/wrong.png", "images/pet/wrong.png"], DEFAULT_IMAGES.drowsy);
   }
   replayBtn?.classList.add("show");
   await request("limu_game_result", { won: isCorrect, box: chosenBox });
@@ -1653,8 +1655,10 @@ function setPetImage(type = "idle", duration = 0) {
   const baseCandidates = (type === "happy" || type === "eat")
     ? [`images/pet/${prefix}${type}.gif`, `images/pet/${prefix}_${type}.png`]
     : [`images/pet/${prefix}_${type}.png`];
-  const candidates = buildPlushCandidates(prefix, baseCandidates);
-  img.dataset.currentSrc = (isPlushBuffActive() ? "plush:" : "") + baseCandidates[0];
+  const candidates = type === "sleep"
+    ? buildPlushCandidates(prefix, baseCandidates)
+    : baseCandidates;
+  img.dataset.currentSrc = (type === "sleep" && isPlushBuffActive() ? "plush:" : "") + baseCandidates[0];
   setImgWithFallback(img, candidates, DEFAULT_IMAGES[type] || DEFAULT_IMAGES.idle);
 
   if (duration > 0) {
@@ -1662,6 +1666,7 @@ function setPetImage(type = "idle", duration = 0) {
     petImageTimer = setTimeout(() => {
       if (isDraggingPet) return;
       isBusyAction = false;
+      $("pet")?.classList.remove("sleeping");
       img.dataset.currentSrc = "";
       applyWalkGif();
       resetDeskStatusToNormal();
@@ -1832,7 +1837,7 @@ function render() {
         hat.className = "hat"; hat.textContent = state.hat;
         petEl.append(hat);
       }
-      petEl.classList.toggle("sleeping", !isBusyAction && isPetDrowsy());
+      petEl.classList.toggle("drowsy", !isBusyAction && isPetDrowsy());
     }
     setRoomBg();
     updateDeskImage();
@@ -1993,8 +1998,9 @@ function initPetGame() {
 
     if ($("restBtn")) $("restBtn").onclick = async () => {
       if (await request("rest")) {
-        setPetImage("sleep", 3000);
+        $("pet")?.classList.remove("drowsy");
         $("pet")?.classList.add("sleeping");
+        setPetImage("sleep", 3000);
         if ($("speechBubble")) $("speechBubble").textContent = t("status.sleeping");
         setTimeout(() => {
           $("pet")?.classList.remove("sleeping");
