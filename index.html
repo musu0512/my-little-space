@@ -209,32 +209,6 @@
     el.textContent = `${d.getMonth() + 1}月${d.getDate()}日 · ${days[d.getDay()]}`;
   })();
 </script>
-<script>
-  (function () {
-    const iconRegex = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}✳☁🍓♡☼💞🗓️🎮🐾]/gu;
-    function cleanDynamicIcons() {
-      ["#petSelectorList", "#inviteControls", "#roomSelectorList"].forEach((sel) => {
-        const box = document.querySelector(sel);
-        if (!box) return;
-        box.querySelectorAll("img, svg, .pet-icon, .room-icon, .avatar, .emoji").forEach((el) => el.remove());
-        const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
-        let n;
-        while ((n = walker.nextNode())) {
-          if (n.parentElement && n.parentElement.tagName === "SCRIPT") continue;
-          const cleaned = n.nodeValue.replace(iconRegex, "").replace(/^\s+/, "");
-          if (cleaned !== n.nodeValue) n.nodeValue = cleaned;
-        }
-      });
-    }
-    cleanDynamicIcons();
-    const obs = new MutationObserver(() => {
-      obs.disconnect();
-      cleanDynamicIcons();
-      obs.observe(document.body, { childList: true, subtree: true });
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-  })();
-</script>
 <script src="petgame.js"></script>
 </body>
 </html>
