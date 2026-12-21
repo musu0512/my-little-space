@@ -37,7 +37,7 @@
           <button class="icon-button" id="randomRoomBtn" type="button" title="隨機色調">✧</button>
         </div>
         <div class="room-scene" id="roomScene" data-room="default" data-time-period="day">
-          <img class="room-bg-img" id="roomBgImg" src="" alt="房間布景">
+          <img class="room-bg-img" id="roomBgImg" src="" alt="" onerror="this.classList.remove('active');this.style.display='none';">
           <div class="floor"></div>
 
           <!-- 窗戶物件（預設 / 白天 / 夜晚房間顯示） -->
