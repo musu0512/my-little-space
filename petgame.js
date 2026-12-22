@@ -4,6 +4,7 @@ const STORAGE_KEY_1 = "my_little_space_pet_state_v1";
 const LANG_STORAGE_KEY = "my_little_space_lang_v1";
 const AUTO_TIME_ROOM_STORAGE_KEY = "my_little_space_auto_time_room_v1";
 const PLUSH_BUFF_DURATION_SEC = 3600; // 1 小時
+const VISITOR_INTERACT_COOLDOWN_SEC = 15; // 訪客互動好感冷卻秒數
 
 const I18N = {
   "zh-TW": {
@@ -90,7 +91,7 @@ const I18N = {
       petSwitched: "已切換寵物",
       friendNotFound: "找不到這隻好友",
       cannotInviteSelf: "不能邀請自己喔",
-      invited: "已邀請 {name} 來房間玩！（好感度 +3）",
+      invited: "已邀請 {name} 來房間玩！",
       dismissed: "好友已回家囉",
       noVisitor: "目前沒有訪客",
       interactedVisitor: "和 {name} 一起玩得很開心！（好感度 +4）",
@@ -233,7 +234,7 @@ const I18N = {
       petSwitched: "Switched pet",
       friendNotFound: "Friend not found",
       cannotInviteSelf: "Cannot invite yourself",
-      invited: "Invited {name} over! (Affinity +3)",
+      invited: "Invited {name} over!",
       dismissed: "Friend went home",
       noVisitor: "No visitor right now",
       interactedVisitor: "Had fun playing with {name}! (Affinity +4)",
@@ -376,7 +377,7 @@ const I18N = {
       petSwitched: "ペットを切り替えました",
       friendNotFound: "お友達が見つかりません",
       cannotInviteSelf: "自分は招待できません",
-      invited: "{name} を部屋に招待しました！（好感度 +3）",
+      invited: "{name} を部屋に招待しました！",
       dismissed: "お友達が帰りました",
       noVisitor: "今は来客がいません",
       interactedVisitor: "{name} と楽しく遊びました！（好感度 +4）",
@@ -462,6 +463,7 @@ let lastTimePeriod = "";
 let timeDialogueTimer = null;
 let lastTimeDialogueAt = 0;
 let plushWasActive = false;
+let lastVisitorInteractAt = 0;
 const originalDomTexts = new WeakMap();
 
 function t(path, vars = {}) {
@@ -854,11 +856,11 @@ function handleLocalAction(action, extra = {}) {
       const preset = petList.find(p => p.id === guestId);
       if (!preset) return { ok: false, message: t("msg.friendNotFound") };
       if (guestId === state.petId) return { ok: false, message: t("msg.cannotInviteSelf") };
+      if (state.visitorId === guestId) {
+        return { ok: true, message: t("ui.visiting"), state };
+      }
       state.visitorId = guestId;
-      state.happiness = clampStat(state.happiness + 5);
-      addLocalAffinity(3);
-      addLocalAffinity(3, guestId);
-      addFriendAffinity(state.petId, guestId, 4, true);
+      // 邀請本身不增加好感度，避免反覆邀請/請回家刷數值
       message = t("msg.invited", { name: state.petNames[guestId] || preset.name });
       break;
     }
@@ -869,11 +871,18 @@ function handleLocalAction(action, extra = {}) {
     case "interact_visitor": {
       if (!state.visitorId) return { ok: false, message: t("msg.noVisitor") };
       const preset = petList.find(p => p.id === state.visitorId);
+      const guestName = state.petNames[state.visitorId] || (preset ? preset.name : state.visitorId);
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (nowSec - lastVisitorInteractAt < VISITOR_INTERACT_COOLDOWN_SEC) {
+        message = t("status.interactingBubble", { name: guestName });
+        break;
+      }
+      lastVisitorInteractAt = nowSec;
       state.happiness = clampStat(state.happiness + 4);
       addLocalAffinity(4);
       addLocalAffinity(4, state.visitorId);
       addFriendAffinity(state.petId, state.visitorId, 5, true);
-      message = t("msg.interactedVisitor", { name: state.petNames[state.visitorId] || (preset ? preset.name : state.visitorId) });
+      message = t("msg.interactedVisitor", { name: guestName });
       break;
     }
     case "select_room": {
@@ -1789,6 +1798,10 @@ function selectPet(petObj) {
 
 async function inviteFriend(guestId) {
   if (!guestId || guestId === state.petId) return;
+  if (state.visitorId === guestId) {
+    $("visitorWrap")?.click();
+    return;
+  }
   state.visitorId = guestId; isMutualInteracting = wasTouchingPet = false;
   visitorPosPercent = petPosPercent > 50 ? 26 : 68;
   if ($("visitorWrap")) $("visitorWrap").style.left = `${visitorPosPercent}%`;
@@ -2142,3 +2155,4 @@ else initPetGame();
 
 document.addEventListener("contextmenu", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
 document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+```[cite: 2]
