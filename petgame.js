@@ -765,7 +765,7 @@ function clampStat(n) {
   return Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
 }
 
-const FRIEND_MISSING_THRESHOLD_SEC = 12 * 3600; // 12 小時未邀請或被邀請視為想找對方
+const FRIEND_MISSING_THRESHOLD_SEC = 12 * 3600;
 
 function getFriendPairKey(a, b) {
   return [String(a || "mumu"), String(b || "limu")].sort().join("_");
@@ -1847,7 +1847,7 @@ function renderInviteControls() {
   const friendAff = getFriendAffinity(state.petId, friend.id);
   const missing = getMissingFriendInfo();
   const missTag = (!isVisiting && missing && missing.friendId === friend.id) ? ` · ${t("status.missingFriendBubble", { name: friendName })}` : "";
-  inviteBtn.innerHTML = `<span>${t("ui.inviteBtn", { name: friendName })}</span><span>${isVisiting ? t("ui.visiting") : t("ui.inviteAction")}</span>`;t("ui.inviteAction")}</span>`;
+  inviteBtn.innerHTML = `<span>${t("ui.inviteBtn", { name: friendName })}</span><span>${isVisiting ? t("ui.visiting") : t("ui.inviteAction")}</span>`;
   inviteBtn.onclick = () => (isVisiting ? $("visitorWrap")?.click() : inviteFriend(friend.id));
   box.appendChild(inviteBtn);
   if (isVisiting) {
@@ -2142,3 +2142,7 @@ else initPetGame();
 
 document.addEventListener("contextmenu", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
 document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
+```[cite: 16]
+
+### 仍需在主機端確認的一步
+`index_5.html` 與 `style_5.css` 本身沒有語法錯誤[cite: 15, 17]，但若上傳後 **Network 裡的 `style.css` 依舊是 `404`**，那就是伺服器端（例如 `my-little-space/` 目錄缺檔、或 `.htaccess`/Nginx rewrite 規則）的問題，這部分仍需在主機端確認。
