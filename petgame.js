@@ -805,7 +805,6 @@ function getMissingFriendInfo(nowSec = Math.floor(Date.now() / 1000)) {
   return null;
 }
 
-
 function addLocalAffinity(delta, petId = null) {
   const targetId = petId || state.petId || "mumu";
   if (state.affinities[targetId] === undefined) state.affinities[targetId] = 0;
@@ -1860,8 +1859,10 @@ function renderInviteControls() {
 
   const summaryEl = $("friendAffinitySummary");
   if (summaryEl) {
-    const baseText = t("status.friendAffinityTag", { score: friendAff });
-    summaryEl.textContent = missTag ? `${baseText} · ${t("status.missingFriendRoom", { name: friendName })}` : baseText;
+    summaryEl.textContent = t("status.friendAffinityTag", { score: friendAff });
+    summaryEl.title = missTag
+      ? `${t("status.friendAffinityTag", { score: friendAff })} · ${t("status.missingFriendRoom", { name: friendName })}`
+      : t("status.friendAffinityTag", { score: friendAff });
   }
 }
 
