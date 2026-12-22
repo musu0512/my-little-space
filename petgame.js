@@ -2142,7 +2142,3 @@ else initPetGame();
 
 document.addEventListener("contextmenu", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
 document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
-```[cite: 16]
-
-### 仍需在主機端確認的一步
-`index_5.html` 與 `style_5.css` 本身沒有語法錯誤[cite: 15, 17]，但若上傳後 **Network 裡的 `style.css` 依舊是 `404`**，那就是伺服器端（例如 `my-little-space/` 目錄缺檔、或 `.htaccess`/Nginx rewrite 規則）的問題，這部分仍需在主機端確認。
