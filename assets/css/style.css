@@ -186,6 +186,11 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
+}
+
+.panel-heading > div {
+  min-width: 0;
 }
 
 .panel-heading h2,
@@ -194,6 +199,9 @@ body {
   margin: 0;
   font-weight: 600;
   letter-spacing: -0.4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .icon-button {
@@ -541,7 +549,6 @@ body {
   animation: none;
 }
 
-/* 打瞌睡時停止左右移動與上下浮動動畫 */
 .pet-wrap.drowsy,
 .pet-wrap.drowsy .pet-image-wrap,
 .pet-image-wrap.drowsy,
@@ -775,6 +782,13 @@ body {
   color: var(--muted);
 }
 
+.room-toolbar > div {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .online-dot {
   display: inline-block;
   width: 7px;
@@ -787,6 +801,7 @@ body {
 .text-button {
   font-size: 11px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* 右側欄 */
@@ -809,6 +824,7 @@ body {
   border-radius: 20px;
   padding: 6px 10px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pet-card-intro {
@@ -981,6 +997,7 @@ body {
   display: block;
   padding: 20px 22px;
   width: 100%;
+  min-width: 0;
 }
 
 .pet-selector-list {
@@ -1008,6 +1025,13 @@ body {
   min-width: 0;
   width: 100%;
   transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pet-pick-btn > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pet-pick-btn:hover {
@@ -1039,7 +1063,7 @@ body {
 }
 
 .invite-btn {
-  flex: 1 1 130px;
+  flex: 1 1 160px;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -1055,6 +1079,18 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.invite-btn > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invite-btn > span:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .invite-btn:hover {
@@ -1077,11 +1113,28 @@ body {
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tiny-sparkle {
   color: #c2ad83;
   font-size: 14px;
+  flex-shrink: 0;
+}
+
+#friendAffinitySummary {
+  font-size: 11px;
+  font-weight: 600;
+  color: #7b5d69;
+  background: #faeff2;
+  border: 1px solid #ecd6dc;
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 下方商店與佈置 */
@@ -1382,6 +1435,9 @@ footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
+  .side-column > .pet-card {
+    grid-column: 1 / -1;
+  }
   .pet-selector-card {
     padding: 16px;
   }
@@ -1558,7 +1614,7 @@ img {
   user-drag: none;
   -webkit-user-select: none;
   user-select: none;
-  -webkit-touch-callout: none; /* iOS Safari 長按選單 */
+  -webkit-touch-callout: none;
 }
 
 /* 房間內純裝飾圖片不接受滑鼠事件（避免右鍵點到） */
@@ -1566,14 +1622,4 @@ img {
 .room-desk img,
 .desk-gif-stage img {
   pointer-events: none;
-}
-#friendAffinitySummary {
-  font-size: 11px;
-  font-weight: 600;
-  color: #7b5d69;
-  background: #faeff2;
-  border: 1px solid #ecd6dc;
-  border-radius: 999px;
-  padding: 3px 9px;
-  white-space: nowrap;
 }
