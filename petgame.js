@@ -1857,6 +1857,12 @@ function renderInviteControls() {
     leaveBtn.textContent = t("ui.dismissBtn"); leaveBtn.onclick = dismissVisitor;
     box.appendChild(leaveBtn);
   }
+
+  const summaryEl = $("friendAffinitySummary");
+  if (summaryEl) {
+    const baseText = t("status.friendAffinityTag", { score: friendAff });
+    summaryEl.textContent = missTag ? `${baseText} · ${t("status.missingFriendRoom", { name: friendName })}` : baseText;
+  }
 }
 
 function renderVisitor() {
