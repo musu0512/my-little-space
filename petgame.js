@@ -4,7 +4,8 @@ const STORAGE_KEY_1 = "my_little_space_pet_state_v1";
 const LANG_STORAGE_KEY = "my_little_space_lang_v1";
 const AUTO_TIME_ROOM_STORAGE_KEY = "my_little_space_auto_time_room_v1";
 const PLUSH_BUFF_DURATION_SEC = 3600; // 1 小時
-const VISITOR_INTERACT_COOLDOWN_SEC = 15; // 訪客互動好感冷卻秒數
+const VISITOR_INTERACT_COOLDOWN_SEC = 15; // 訪客互動冷卻秒數
+const FRIEND_MUTUAL_GAIN_PER_INTERACT = 2; // 每次寵物互觸發提升的好感度
 
 const I18N = {
   "zh-TW": {
@@ -94,7 +95,7 @@ const I18N = {
       invited: "已邀請 {name} 來房間玩！",
       dismissed: "好友已回家囉",
       noVisitor: "目前沒有訪客",
-      interactedVisitor: "和 {name} 一起玩得很開心！（好感度 +4）",
+      interactedVisitor: "和 {name} 一起玩得很開心！",
       roomNotFound: "找不到這個布景",
       roomSwitched: "已切換房間布景",
       petted: "摸摸完成（好感度 +5）",
@@ -237,7 +238,7 @@ const I18N = {
       invited: "Invited {name} over!",
       dismissed: "Friend went home",
       noVisitor: "No visitor right now",
-      interactedVisitor: "Had fun playing with {name}! (Affinity +4)",
+      interactedVisitor: "Had fun playing with {name}!",
       roomNotFound: "Room theme not found",
       roomSwitched: "Room theme updated",
       petted: "Petted! (Affinity +5)",
@@ -380,7 +381,7 @@ const I18N = {
       invited: "{name} を部屋に招待しました！",
       dismissed: "お友達が帰りました",
       noVisitor: "今は来客がいません",
-      interactedVisitor: "{name} と楽しく遊びました！（好感度 +4）",
+      interactedVisitor: "{name} と楽しく遊びました！",
       roomNotFound: "背景が見つかりません",
       roomSwitched: "部屋の背景を切り替えました",
       petted: "なでなで完了（好感度 +5）",
@@ -646,6 +647,7 @@ function getDefaultState() {
     energy: 75,
     affinity: 0,
     affinities: { mumu: 0, limu: 0 },
+    friendInteractCounts: { mumu_limu: 0 },
     friendAffinities: { mumu_limu: 0 },
     friendLastSeenAt: { mumu_limu: 0 },
     daysCount: 1,
@@ -699,6 +701,7 @@ function normalizeRoomBgMap() {
 
 if (!state.petNames || typeof state.petNames !== "object") state.petNames = { mumu: "Mumu", limu: "Limu" };
 if (!state.affinities || typeof state.affinities !== "object") state.affinities = { mumu: Number(state.affinity || 0), limu: 0 };
+if (!state.friendInteractCounts || typeof state.friendInteractCounts !== "object") state.friendInteractCounts = { mumu_limu: 0 };
 if (!state.friendAffinities || typeof state.friendAffinities !== "object") state.friendAffinities = { mumu_limu: 0 };
 if (!state.friendLastSeenAt || typeof state.friendLastSeenAt !== "object") state.friendLastSeenAt = { mumu_limu: 0 };
 if (!Array.isArray(state.owned)) state.owned = ["mumu", "limu"];
@@ -773,20 +776,32 @@ function getFriendPairKey(a, b) {
   return [String(a || "mumu"), String(b || "limu")].sort().join("_");
 }
 
+function getFriendInteractCount(a, b) {
+  if (!a || !b || a === b) return 0;
+  const key = getFriendPairKey(a, b);
+  return Math.max(0, Number(state.friendInteractCounts?.[key] ?? 0));
+}
+
 function getFriendAffinity(a, b) {
   if (!a || !b || a === b) return 0;
   const key = getFriendPairKey(a, b);
-  return clampStat(state.friendAffinities?.[key] ?? 0);
+  const count = getFriendInteractCount(a, b);
+  const stored = clampStat(state.friendAffinities?.[key] ?? 0);
+  if (count > 0) return clampStat(count * FRIEND_MUTUAL_GAIN_PER_INTERACT);
+  return stored;
 }
 
-function addFriendAffinity(a, b, delta, touchSeen = false) {
-  if (!a || !b || a === b) return;
+function recordFriendMutualInteraction(a, b, step = FRIEND_MUTUAL_GAIN_PER_INTERACT, touchSeen = true) {
+  if (!a || !b || a === b) return 0;
   const key = getFriendPairKey(a, b);
-  const cur = clampStat(state.friendAffinities?.[key] ?? 0);
-  state.friendAffinities[key] = clampStat(cur + Number(delta || 0));
+  const nextCount = getFriendInteractCount(a, b) + 1;
+  state.friendInteractCounts[key] = nextCount;
+  const nextScore = clampStat(nextCount * Number(step || FRIEND_MUTUAL_GAIN_PER_INTERACT));
+  state.friendAffinities[key] = nextScore;
   if (touchSeen) {
     state.friendLastSeenAt[key] = Math.floor(Date.now() / 1000);
   }
+  return nextCount;
 }
 
 function getMissingFriendInfo(nowSec = Math.floor(Date.now() / 1000)) {
@@ -860,7 +875,6 @@ function handleLocalAction(action, extra = {}) {
         return { ok: true, message: t("ui.visiting"), state };
       }
       state.visitorId = guestId;
-      // 邀請本身不增加好感度，避免反覆邀請/請回家刷數值
       message = t("msg.invited", { name: state.petNames[guestId] || preset.name });
       break;
     }
@@ -878,10 +892,7 @@ function handleLocalAction(action, extra = {}) {
         break;
       }
       lastVisitorInteractAt = nowSec;
-      state.happiness = clampStat(state.happiness + 4);
-      addLocalAffinity(4);
-      addLocalAffinity(4, state.visitorId);
-      addFriendAffinity(state.petId, state.visitorId, 5, true);
+      // 玩家點擊訪客不影響好友好感度，僅觸發對話與氣球互動
       message = t("msg.interactedVisitor", { name: guestName });
       break;
     }
@@ -1288,8 +1299,9 @@ function triggerMutualInteraction() {
   clearTimeout(visitorPauseTimer);
   clearTimeout(mutualInteractTimer);
 
-  addFriendAffinity(hostId, guestId, 2, true);
+  recordFriendMutualInteraction(hostId, guestId, FRIEND_MUTUAL_GAIN_PER_INTERACT, true);
   saveLocalState();
+  renderInviteControls();
   const guestName = state.petNames[guestId] || guestId;
   const hostName = state.petName || hostId;
   applyInteractPng($("petImage"), hostId);
@@ -1858,6 +1870,7 @@ function renderInviteControls() {
   const inviteBtn = document.createElement("button");
   inviteBtn.type = "button"; inviteBtn.className = "invite-btn" + (isVisiting ? " visiting" : "");
   const friendAff = getFriendAffinity(state.petId, friend.id);
+  const friendCount = getFriendInteractCount(state.petId, friend.id);
   const missing = getMissingFriendInfo();
   const missTag = (!isVisiting && missing && missing.friendId === friend.id) ? ` · ${t("status.missingFriendBubble", { name: friendName })}` : "";
   inviteBtn.innerHTML = `<span>${t("ui.inviteBtn", { name: friendName })}</span><span>${isVisiting ? t("ui.visiting") : t("ui.inviteAction")}</span>`;
@@ -1873,9 +1886,7 @@ function renderInviteControls() {
   const summaryEl = $("friendAffinitySummary");
   if (summaryEl) {
     summaryEl.textContent = t("status.friendAffinityTag", { score: friendAff });
-    summaryEl.title = missTag
-      ? `${t("status.friendAffinityTag", { score: friendAff })} · ${t("status.missingFriendRoom", { name: friendName })}`
-      : t("status.friendAffinityTag", { score: friendAff });
+    summaryEl.title = `${t("status.friendAffinityTag", { score: friendAff })} · ${friendCount}${missTag ? ` · ${t("status.missingFriendRoom", { name: friendName })}` : ""}`;
   }
 }
 
