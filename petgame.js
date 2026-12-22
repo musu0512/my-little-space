@@ -1847,7 +1847,7 @@ function renderInviteControls() {
   const friendAff = getFriendAffinity(state.petId, friend.id);
   const missing = getMissingFriendInfo();
   const missTag = (!isVisiting && missing && missing.friendId === friend.id) ? ` · ${t("status.missingFriendBubble", { name: friendName })}` : "";
-  inviteBtn.innerHTML = `<span>${t("ui.inviteBtn", { name: friendName })} <small style="opacity:.8">(${t("status.friendAffinityTag", { score: friendAff })}${missTag})</small></span><span>${isVisiting ? t("ui.visiting") : t("ui.inviteAction")}</span>`;
+  inviteBtn.innerHTML = `<span>${t("ui.inviteBtn", { name: friendName })}</span><span>${isVisiting ? t("ui.visiting") : t("ui.inviteAction")}</span>`;t("ui.inviteAction")}</span>`;
   inviteBtn.onclick = () => (isVisiting ? $("visitorWrap")?.click() : inviteFriend(friend.id));
   box.appendChild(inviteBtn);
   if (isVisiting) {
