@@ -892,7 +892,6 @@ function handleLocalAction(action, extra = {}) {
         break;
       }
       lastVisitorInteractAt = nowSec;
-      // 玩家點擊訪客不影響好友好感度，僅觸發對話與氣球互動
       message = t("msg.interactedVisitor", { name: guestName });
       break;
     }
@@ -1163,8 +1162,15 @@ function buildPlushCandidates(charId, baseCandidates) {
     `images/pet/${charId}_plush.png`
   ];
   const expanded = [];
+  let isDeskVariant = false;
   for (const c of baseCandidates) {
-    if (c.includes("left.gif")) {
+    if (c.includes("desk1.gif")) {
+      isDeskVariant = true;
+      expanded.push(`images/pet/${charId}_plush_desk1.gif`, `images/pet/${charId}plush_desk1.gif`);
+    } else if (c.includes("desk2.gif")) {
+      isDeskVariant = true;
+      expanded.push(`images/pet/${charId}_plush_desk2.gif`, `images/pet/${charId}plush_desk2.gif`);
+    } else if (c.includes("left.gif")) {
       expanded.push(`images/pet/${charId}_plush_left.gif`, `images/pet/${charId}plush_left.gif`);
     } else if (c.includes("right.gif")) {
       expanded.push(`images/pet/${charId}_plush_right.gif`, `images/pet/${charId}plush_right.gif`);
@@ -1181,6 +1187,10 @@ function buildPlushCandidates(charId, baseCandidates) {
     } else if (c.includes("drowsy")) {
       expanded.push(`images/pet/${charId}_plush_drowsy.png`, `images/pet/${charId}plush_drowsy.png`);
     }
+  }
+  // 桌子互動若無專屬玩偶動畫，優先播原版 desk1/desk2 動畫，避免被通用玩偶走路圖蓋掉
+  if (isDeskVariant) {
+    return [...expanded, ...baseCandidates, ...plushCandidates];
   }
   return [...expanded, ...plushCandidates, ...baseCandidates];
 }
@@ -1583,12 +1593,21 @@ async function handleGuessPick(chosenBox) {
   if (isCorrect) {
     if (titleEl) titleEl.textContent = t("ui.guessWin");
     setImgWithFallback(chosenImg, ["images/game/plush.png", "images/game/correct.png", "images/pet/correct.png"], DEFAULT_IMAGES.happy);
+    // 獲得玩偶後立即解除小遊戲狀態鎖定，讓角色回到房間即可觸發桌子與散步互動
+    isLimuGameActive = false;
+    limuGameReadyToOpen = false;
+    isBusyAction = false;
   } else {
     if (titleEl) titleEl.textContent = t("ui.guessLose");
     setImgWithFallback(chosenImg, ["images/game/wrong.png", "images/pet/wrong.png"], DEFAULT_IMAGES.drowsy);
   }
   replayBtn?.classList.add("show");
   await request("limu_game_result", { won: isCorrect, box: chosenBox });
+  if (isCorrect) {
+    if ($("petImage")) $("petImage").dataset.currentSrc = "";
+    applyWalkGif();
+    resetDeskStatusToNormal();
+  }
 }
 
 function pickNextWalkTarget() {
@@ -2136,6 +2155,9 @@ function initPetGame() {
     };
 
     if ($("guessCloseBtn")) $("guessCloseBtn").onclick = closeGuessModal;
+    if ($("guessModal")) $("guessModal").addEventListener("click", e => {
+      if (e.target === $("guessModal")) closeGuessModal();
+    });
     if ($("guessBox1")) $("guessBox1").onclick = () => handleGuessPick(1);
     if ($("guessBox2")) $("guessBox2").onclick = () => handleGuessPick(2);
     if ($("guessReplayBtn")) $("guessReplayBtn").onclick = openGuessModal;
